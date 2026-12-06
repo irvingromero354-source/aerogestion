@@ -1,0 +1,855 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asignación de Empleados a Vuelos | AeroGestión</title>
+
+    <style>
+        :root {
+            --oscuro: #10243d;
+            --azul: #183b65;
+            --azul-claro: #2563a6;
+            --fondo: #f1f5f9;
+            --texto: #1e293b;
+            --gris: #64748b;
+            --borde: #e2e8f0;
+            --verde: #15803d;
+            --rojo: #dc2626;
+            --amarillo: #b7791f;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--fondo);
+            color: var(--texto);
+        }
+
+        .sidebar {
+            width: 255px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: var(--oscuro);
+            color: white;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: transform .3s ease;
+        }
+
+        .logo {
+            padding: 25px 20px;
+            font-size: 23px;
+            font-weight: bold;
+            border-bottom: 1px solid rgba(255,255,255,.12);
+        }
+
+        .logo span {
+            color: #60a5fa;
+        }
+
+        .menu-titulo {
+            padding: 22px 20px 8px;
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 12px 20px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 14px;
+            border-left: 4px solid transparent;
+            transition: .2s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.activo {
+            background: rgba(255,255,255,.10);
+            color: white;
+            border-left-color: #60a5fa;
+        }
+
+        .contenido {
+            margin-left: 255px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 75px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 35px;
+            border-bottom: 1px solid var(--borde);
+        }
+
+        .topbar h2 {
+            font-size: 18px;
+            margin: 0;
+            color: var(--oscuro);
+        }
+
+        .usuario {
+            color: var(--gris);
+            font-size: 14px;
+        }
+
+        .menu-movil {
+            display: none;
+            background: var(--azul);
+            padding: 9px 13px;
+        }
+
+        main {
+            max-width: 1600px;
+            margin: auto;
+            padding: 30px 35px;
+        }
+
+        .encabezado-pagina {
+            margin-bottom: 25px;
+        }
+
+        .breadcrumb {
+            color: var(--gris);
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .encabezado-pagina h1 {
+            margin: 0 0 8px;
+            color: var(--oscuro);
+            font-size: 27px;
+        }
+
+        .encabezado-pagina p {
+            margin: 0;
+            color: var(--gris);
+            font-size: 14px;
+        }
+
+        .contenedor {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            border: 1px solid var(--borde);
+            box-shadow: 0 3px 12px rgba(15,23,42,.04);
+        }
+
+        .encabezado-seccion {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .encabezado-seccion h2 {
+            margin: 0;
+            color: var(--oscuro);
+            font-size: 19px;
+        }
+
+        .formulario {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(220px, 1fr));
+            gap: 19px;
+            margin-bottom: 20px;
+        }
+
+        .campo {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .campo label {
+            font-size: 13px;
+            font-weight: bold;
+            color: #334155;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+            color: var(--texto);
+            background: white;
+            transition: .2s;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--azul-claro);
+            box-shadow: 0 0 0 3px rgba(37,99,166,.12);
+        }
+
+        button {
+            border: none;
+            border-radius: 7px;
+            padding: 11px 17px;
+            background: var(--azul-claro);
+            color: white;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        button:hover {
+            filter: brightness(.88);
+            transform: translateY(-1px);
+        }
+
+        .btn-cancelar {
+            background: #64748b;
+        }
+
+        .btn-eliminar {
+            background: var(--rojo);
+        }
+
+        .btn-editar {
+            background: var(--amarillo);
+        }
+
+        .btn-actualizar {
+            background: var(--azul);
+        }
+
+        .acciones-formulario {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tabla-contenedor {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: var(--oscuro);
+            color: white;
+            padding: 14px 13px;
+            text-align: left;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 13px;
+            border-bottom: 1px solid var(--borde);
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        td.acciones {
+            white-space: nowrap;
+        }
+
+        td.acciones button {
+            margin: 2px;
+            padding: 8px 11px;
+            font-size: 12px;
+        }
+
+        #mensaje {
+            margin: 18px 0 0;
+            font-size: 13px;
+            font-weight: bold;
+            min-height: 18px;
+        }
+
+        .exito {
+            color: var(--verde);
+        }
+
+        .error {
+            color: var(--rojo);
+        }
+
+        .sin-registros {
+            text-align: center;
+            padding: 25px;
+            color: var(--gris);
+        }
+
+        footer {
+            padding: 20px;
+            text-align: center;
+            color: var(--gris);
+            font-size: 12px;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.abierto {
+                transform: translateX(0);
+            }
+
+            .contenido {
+                margin-left: 0;
+            }
+
+            .menu-movil {
+                display: inline-block;
+            }
+
+            .topbar {
+                padding: 0 18px;
+            }
+
+            main {
+                padding: 25px 18px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .formulario {
+                grid-template-columns: 1fr;
+            }
+
+            .contenedor {
+                padding: 18px;
+            }
+
+            .encabezado-pagina h1 {
+                font-size: 23px;
+            }
+
+            .usuario {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="logo">✈️ Aero<span>Gestión</span></div>
+
+        <div class="menu-titulo">MENÚ PRINCIPAL</div>
+        <a href="index.html">🏠 Panel principal</a>
+        <a href="aeropuertos.html">🌎 Aeropuertos</a>
+        <a href="aerolineas.html">✈️ Aerolíneas</a>
+        <a href="terminales.html">🏢 Terminales</a>
+        <a href="puertas.html">🚪 Puertas</a>
+        <a href="aeronaves.html">🛩️ Aeronaves</a>
+        <a href="vuelos.html">🛫 Vuelos</a>
+        <a href="vuelo_puertas.html">🔗 Vuelo - Puertas</a>
+
+        <div class="menu-titulo">GESTIÓN DE PASAJEROS</div>
+        <a href="pasajeros.html">👥 Pasajeros</a>
+        <a href="reservaciones.html">📋 Reservaciones</a>
+        <a href="boletos.html">🎫 Boletos</a>
+        <a href="equipajes.html">🧳 Equipajes</a>
+        <a href="pagos.html">💳 Pagos</a>
+
+        <div class="menu-titulo">GESTIÓN DE PERSONAL</div>
+        <a href="empleados.html">👨‍💼 Empleados</a>
+        <a href="empleado_vuelo.html" class="activo">👥 Empleado - Vuelo</a>
+        <a href="especialidades.html">📚 Especialidades</a>
+        <a href="empleado_especialidad.html">🔗 Empleado - Especialidad</a>
+
+    </aside>
+
+    <div class="contenido">
+
+        <header class="topbar">
+
+            <div style="display:flex;align-items:center;gap:15px;">
+                <button class="menu-movil" onclick="alternarMenu()">☰</button>
+                <h2>Administración del sistema</h2>
+            </div>
+
+            <div class="usuario">✈️ Sistema Aeroportuario</div>
+
+        </header>
+
+        <main>
+
+            <div class="encabezado-pagina">
+                <div class="breadcrumb">Inicio / Gestión de personal / Empleado - Vuelo</div>
+                <h1>👥 Asignación de empleados a vuelos</h1>
+                <p>Administra las funciones y asignaciones del personal en los diferentes vuelos.</p>
+            </div>
+
+            <section class="contenedor">
+
+                <div class="encabezado-seccion">
+                    <h2>Registrar asignación de empleado a vuelo</h2>
+                </div>
+
+                <form id="formularioAsignacion">
+
+                    <div class="formulario">
+
+                        <div class="campo">
+                            <label for="id_empleado">Empleado</label>
+                            <select id="id_empleado" required>
+                                <option value="">Cargando empleados...</option>
+                            </select>
+                        </div>
+
+                        <div class="campo">
+                            <label for="id_vuelo">Vuelo</label>
+                            <select id="id_vuelo" required>
+                                <option value="">Cargando vuelos...</option>
+                            </select>
+                        </div>
+
+                        <div class="campo">
+                            <label for="funcion">Función</label>
+                            <input
+                                type="text"
+                                id="funcion"
+                                maxlength="60"
+                                placeholder="Ej. Piloto, auxiliar, seguridad"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="acciones-formulario">
+
+                        <button type="submit" id="btnGuardar">
+                            💾 Registrar asignación
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn-cancelar"
+                            id="btnCancelar"
+                            hidden
+                            onclick="cancelarEdicion()"
+                        >
+                            Cancelar edición
+                        </button>
+
+                    </div>
+
+                </form>
+
+                <p id="mensaje"></p>
+
+            </section>
+
+            <section class="contenedor">
+
+                <div class="encabezado-seccion">
+
+                    <h2>Empleados asignados a vuelos</h2>
+
+                    <button
+                        type="button"
+                        class="btn-actualizar"
+                        onclick="cargarAsignaciones()"
+                    >
+                        ↻ Actualizar tabla
+                    </button>
+
+                </div>
+
+                <div class="tabla-contenedor">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>ID Asignación</th>
+                                <th>ID Empleado</th>
+                                <th>ID Vuelo</th>
+                                <th>Función</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tablaAsignaciones">
+                            <tr>
+                                <td colspan="5" class="sin-registros">
+                                    Cargando información...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </main>
+
+        <footer>
+            © 2026 AeroGestión - Sistema de Administración Aeroportuaria
+        </footer>
+
+    </div>
+
+    <script>
+        let idEditando = null;
+
+        const formulario = document.getElementById('formularioAsignacion');
+        const selectorEmpleado = document.getElementById('id_empleado');
+        const selectorVuelo = document.getElementById('id_vuelo');
+        const campoFuncion = document.getElementById('funcion');
+        const tabla = document.getElementById('tablaAsignaciones');
+        const mensaje = document.getElementById('mensaje');
+        const btnGuardar = document.getElementById('btnGuardar');
+        const btnCancelar = document.getElementById('btnCancelar');
+
+        function alternarMenu() {
+            document.getElementById('sidebar').classList.toggle('abierto');
+        }
+
+        // MOSTRAR MENSAJES
+        function mostrarMensaje(texto, tipo = 'error') {
+            mensaje.textContent = texto;
+            mensaje.className = texto ? tipo : '';
+        }
+
+        // CARGAR EMPLEADOS
+        async function cargarEmpleados() {
+            try {
+                const respuesta = await fetch('/api/empleados');
+
+                if (!respuesta.ok) {
+                    throw new Error('No se pudieron cargar los empleados');
+                }
+
+                const empleados = await respuesta.json();
+
+                selectorEmpleado.innerHTML =
+                    '<option value="">Selecciona un empleado</option>';
+
+                empleados.forEach(empleado => {
+                    const opcion = document.createElement('option');
+
+                    opcion.value = empleado.id_empleado;
+                    opcion.textContent =
+                        empleado.id_empleado + ' - ' +
+                        empleado.nombres + ' ' +
+                        empleado.apellidos;
+
+                    selectorEmpleado.appendChild(opcion);
+                });
+
+            } catch (error) {
+                selectorEmpleado.innerHTML =
+                    '<option value="">Error al cargar empleados</option>';
+
+                mostrarMensaje(error.message, 'error');
+            }
+        }
+
+        // CARGAR VUELOS
+        async function cargarVuelos() {
+            try {
+                const respuesta = await fetch('/api/vuelos');
+
+                if (!respuesta.ok) {
+                    throw new Error('No se pudieron cargar los vuelos');
+                }
+
+                const vuelos = await respuesta.json();
+
+                selectorVuelo.innerHTML =
+                    '<option value="">Selecciona un vuelo</option>';
+
+                vuelos.forEach(vuelo => {
+                    const opcion = document.createElement('option');
+
+                    opcion.value = vuelo.id_vuelo;
+
+                    const identificador =
+                        vuelo.numero_vuelo ||
+                        vuelo.codigo_vuelo ||
+                        vuelo.nombre ||
+                        ('Vuelo ' + vuelo.id_vuelo);
+
+                    opcion.textContent =
+                        vuelo.id_vuelo + ' - ' + identificador;
+
+                    selectorVuelo.appendChild(opcion);
+                });
+
+            } catch (error) {
+                selectorVuelo.innerHTML =
+                    '<option value="">Error al cargar vuelos</option>';
+
+                mostrarMensaje(error.message, 'error');
+            }
+        }
+
+        // CONSULTAR ASIGNACIONES
+        async function cargarAsignaciones() {
+            tabla.innerHTML = `
+                <tr>
+                    <td colspan="5" class="sin-registros">
+                        Cargando...
+                    </td>
+                </tr>
+            `;
+
+            try {
+                const respuesta = await fetch('/api/empleado-vuelo');
+
+                if (!respuesta.ok) {
+                    throw new Error('No se pudieron consultar las asignaciones');
+                }
+
+                const datos = await respuesta.json();
+
+                tabla.innerHTML = '';
+
+                if (datos.length === 0) {
+                    tabla.innerHTML = `
+                        <tr>
+                            <td colspan="5" class="sin-registros">
+                                No hay asignaciones registradas.
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                datos.forEach(asignacion => {
+                    const fila = document.createElement('tr');
+
+                    const valores = [
+                        asignacion.id_empleado_vuelo,
+                        asignacion.id_empleado,
+                        asignacion.id_vuelo,
+                        asignacion.funcion
+                    ];
+
+                    valores.forEach(valor => {
+                        const celda = document.createElement('td');
+                        celda.textContent = valor ?? '';
+                        fila.appendChild(celda);
+                    });
+
+                    const celdaAcciones = document.createElement('td');
+                    celdaAcciones.className = 'acciones';
+
+                    const botonEditar = document.createElement('button');
+                    botonEditar.textContent = 'Editar';
+                    botonEditar.className = 'btn-editar';
+                    botonEditar.type = 'button';
+
+                    botonEditar.addEventListener('click', () =>
+                        editarAsignacion(asignacion.id_empleado_vuelo)
+                    );
+
+                    const botonEliminar = document.createElement('button');
+                    botonEliminar.textContent = 'Eliminar';
+                    botonEliminar.className = 'btn-eliminar';
+                    botonEliminar.type = 'button';
+
+                    botonEliminar.addEventListener('click', () =>
+                        eliminarAsignacion(asignacion.id_empleado_vuelo)
+                    );
+
+                    celdaAcciones.appendChild(botonEditar);
+                    celdaAcciones.appendChild(botonEliminar);
+
+                    fila.appendChild(celdaAcciones);
+                    tabla.appendChild(fila);
+                });
+
+            } catch (error) {
+                tabla.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="sin-registros">
+                            Error al cargar las asignaciones.
+                        </td>
+                    </tr>
+                `;
+
+                mostrarMensaje(error.message, 'error');
+            }
+        }
+
+        // REGISTRAR O ACTUALIZAR
+        formulario.addEventListener('submit', async (evento) => {
+            evento.preventDefault();
+
+            const datos = {
+                id_empleado: selectorEmpleado.value,
+                id_vuelo: selectorVuelo.value,
+                funcion: campoFuncion.value.trim()
+            };
+
+            if (!datos.id_empleado || !datos.id_vuelo || !datos.funcion) {
+                mostrarMensaje('Completa todos los campos', 'error');
+                return;
+            }
+
+            const url = idEditando
+                ? '/api/empleado-vuelo/' + idEditando
+                : '/api/empleado-vuelo';
+
+            const metodo = idEditando ? 'PUT' : 'POST';
+
+            try {
+                const respuesta = await fetch(url, {
+                    method: metodo,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(datos)
+                });
+
+                const resultado = await respuesta.json();
+
+                if (!respuesta.ok) {
+                    throw new Error(resultado.mensaje || 'Error al guardar');
+                }
+
+                const mensajeExito =
+                    resultado.mensaje || 'Asignación guardada correctamente';
+
+                cancelarEdicion();
+                await cargarAsignaciones();
+
+                mostrarMensaje(mensajeExito, 'exito');
+
+            } catch (error) {
+                mostrarMensaje(error.message, 'error');
+            }
+        });
+
+        // EDITAR ASIGNACIÓN
+        async function editarAsignacion(id) {
+            try {
+                const respuesta = await fetch('/api/empleado-vuelo/' + id);
+
+                const asignacion = await respuesta.json();
+
+                if (!respuesta.ok) {
+                    throw new Error(
+                        asignacion.mensaje || 'No se pudo consultar'
+                    );
+                }
+
+                idEditando = id;
+
+                selectorEmpleado.value = asignacion.id_empleado;
+                selectorVuelo.value = asignacion.id_vuelo;
+                campoFuncion.value = asignacion.funcion;
+
+                btnGuardar.textContent = 'Guardar cambios';
+                btnCancelar.hidden = false;
+
+                mostrarMensaje(
+                    'Editando asignación número ' + id,
+                    'exito'
+                );
+
+                formulario.scrollIntoView({
+                    behavior: 'smooth'
+                });
+
+            } catch (error) {
+                mostrarMensaje(error.message, 'error');
+            }
+        }
+
+        // CANCELAR EDICIÓN
+        function cancelarEdicion() {
+            idEditando = null;
+
+            formulario.reset();
+
+            btnGuardar.textContent = '💾 Registrar asignación';
+            btnCancelar.hidden = true;
+        }
+
+        // ELIMINAR ASIGNACIÓN
+        async function eliminarAsignacion(id) {
+            if (!confirm('¿Seguro que deseas eliminar esta asignación?')) {
+                return;
+            }
+
+            try {
+                const respuesta = await fetch(
+                    '/api/empleado-vuelo/' + id,
+                    {
+                        method: 'DELETE'
+                    }
+                );
+
+                const resultado = await respuesta.json();
+
+                if (!respuesta.ok) {
+                    throw new Error(
+                        resultado.mensaje || 'No se pudo eliminar'
+                    );
+                }
+
+                if (idEditando === id) {
+                    cancelarEdicion();
+                }
+
+                await cargarAsignaciones();
+
+                mostrarMensaje(
+                    resultado.mensaje || 'Asignación eliminada correctamente',
+                    'exito'
+                );
+
+            } catch (error) {
+                mostrarMensaje(error.message, 'error');
+            }
+        }
+
+        // INICIAR MÓDULO
+        async function iniciarModulo() {
+            await Promise.all([
+                cargarEmpleados(),
+                cargarVuelos()
+            ]);
+
+            await cargarAsignaciones();
+        }
+
+        iniciarModulo();
+    </script>
+
+</body>
+</html>

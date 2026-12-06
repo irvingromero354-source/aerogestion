@@ -1,0 +1,938 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Empleado - Especialidad | AeroGestión</title>
+
+    <style>
+        :root {
+            --oscuro: #10243d;
+            --azul: #183b65;
+            --azul-claro: #2563a6;
+            --fondo: #f1f5f9;
+            --texto: #1e293b;
+            --gris: #64748b;
+            --borde: #e2e8f0;
+            --verde: #15803d;
+            --rojo: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--fondo);
+            color: var(--texto);
+        }
+
+        /* BARRA LATERAL */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 255px;
+            height: 100vh;
+            background: var(--oscuro);
+            color: white;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: transform .3s ease;
+        }
+
+        .logo {
+            padding: 25px 20px;
+            font-size: 23px;
+            font-weight: bold;
+            border-bottom: 1px solid #ffffff20;
+        }
+
+        .logo span {
+            margin-right: 8px;
+        }
+
+        .grupo-menu {
+            padding: 20px 15px 5px;
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .menu {
+            padding: 0 10px 12px;
+        }
+
+        .menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            margin: 4px 0;
+            border-radius: 7px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 14px;
+            transition: .2s;
+        }
+
+        .menu a:hover {
+            background: #ffffff15;
+            color: white;
+        }
+
+        .menu a.activo {
+            background: var(--azul-claro);
+            color: white;
+            font-weight: bold;
+        }
+
+        /* CONTENIDO */
+        .contenido {
+            margin-left: 255px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 75px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 35px;
+            border-bottom: 1px solid var(--borde);
+        }
+
+        .topbar h2 {
+            margin: 0;
+            font-size: 18px;
+            color: var(--oscuro);
+        }
+
+        .usuario {
+            color: var(--gris);
+            font-size: 14px;
+        }
+
+        .btn-menu {
+            display: none;
+            background: var(--oscuro);
+            color: white;
+            border: none;
+            padding: 9px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        main {
+            max-width: 1600px;
+            margin: auto;
+            padding: 30px 35px;
+        }
+
+        .breadcrumb {
+            color: var(--gris);
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .encabezado {
+            margin-bottom: 25px;
+        }
+
+        .encabezado h1 {
+            color: var(--oscuro);
+            font-size: 27px;
+            margin: 0 0 8px;
+        }
+
+        .encabezado p {
+            color: var(--gris);
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* TARJETAS */
+        .card {
+            background: white;
+            border: 1px solid var(--borde);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px #00000008;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+
+        .card-header h2 {
+            color: var(--oscuro);
+            font-size: 19px;
+            margin: 0;
+        }
+
+        .card-header p {
+            color: var(--gris);
+            font-size: 13px;
+            margin: 6px 0 0;
+        }
+
+        /* FORMULARIO */
+        .formulario {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            padding: 20px;
+            background: #f8fafc;
+            border: 1px solid var(--borde);
+            border-radius: 10px;
+        }
+
+        .campo {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .campo label {
+            font-size: 13px;
+            font-weight: bold;
+            color: #334155;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            color: var(--texto);
+            background: white;
+            outline: none;
+            transition: .2s;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--azul-claro);
+            box-shadow: 0 0 0 3px #2563a61a;
+        }
+
+        input:disabled,
+        select:disabled {
+            background: #e2e8f0;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .acciones-formulario {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex-wrap: wrap;
+            grid-column: 1 / -1;
+        }
+
+        /* BOTONES */
+        button {
+            border: none;
+            border-radius: 7px;
+            padding: 11px 17px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        button:hover {
+            filter: brightness(.93);
+            transform: translateY(-1px);
+        }
+
+        .btn-principal {
+            background: var(--azul-claro);
+            color: white;
+        }
+
+        .btn-secundario {
+            background: #64748b;
+            color: white;
+        }
+
+        .btn-actualizar {
+            background: #e8f0fa;
+            color: var(--azul);
+        }
+
+        .btn-editar {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .btn-eliminar {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        /* MENSAJES */
+        #mensaje {
+            display: none;
+            margin-top: 18px;
+            padding: 12px 15px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        #mensaje.exito {
+            display: block;
+            color: var(--verde);
+            background: #dcfce7;
+            border: 1px solid #bbf7d0;
+        }
+
+        #mensaje.error {
+            display: block;
+            color: #b91c1c;
+            background: #fee2e2;
+            border: 1px solid #fecaca;
+        }
+
+        /* TABLA */
+        .tabla-contenedor {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: var(--oscuro);
+            color: white;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 14px 15px;
+            border-bottom: 1px solid var(--borde);
+            font-size: 13px;
+            color: #475569;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .acciones-tabla {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .acciones-tabla button {
+            padding: 8px 11px;
+            font-size: 12px;
+        }
+
+        .sin-datos {
+            text-align: center;
+            padding: 30px;
+            color: var(--gris);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 900px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.abierto {
+                transform: translateX(0);
+            }
+
+            .contenido {
+                margin-left: 0;
+            }
+
+            .btn-menu {
+                display: block;
+            }
+
+            .topbar {
+                padding: 0 20px;
+            }
+
+            main {
+                padding: 25px 20px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .formulario {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .encabezado h1 {
+                font-size: 23px;
+            }
+
+            .usuario {
+                display: none;
+            }
+
+            .topbar h2 {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- MENÚ LATERAL -->
+<aside class="sidebar" id="sidebar">
+
+    <div class="logo">
+        <span>✈️</span> AeroGestión
+    </div>
+
+    <div class="grupo-menu">MENÚ PRINCIPAL</div>
+
+    <nav class="menu">
+        <a href="index.html">📊 Panel principal</a>
+        <a href="aeropuertos.html">🏢 Aeropuertos</a>
+        <a href="aerolineas.html">✈️ Aerolíneas</a>
+        <a href="terminales.html">🏬 Terminales</a>
+        <a href="puertas.html">🚪 Puertas</a>
+        <a href="aeronaves.html">🛩️ Aeronaves</a>
+        <a href="vuelos.html">🛫 Vuelos</a>
+        <a href="vuelo_puertas.html">🔗 Puertas de vuelos</a>
+    </nav>
+
+    <div class="grupo-menu">GESTIÓN DE PASAJEROS</div>
+
+    <nav class="menu">
+        <a href="pasajeros.html">👥 Pasajeros</a>
+        <a href="reservaciones.html">📅 Reservaciones</a>
+        <a href="boletos.html">🎫 Boletos</a>
+        <a href="equipajes.html">🧳 Equipajes</a>
+        <a href="pagos.html">💳 Pagos</a>
+    </nav>
+
+    <div class="grupo-menu">GESTIÓN DE PERSONAL</div>
+
+    <nav class="menu">
+        <a href="empleados.html">👨‍💼 Empleados</a>
+        <a href="empleado_vuelo.html">📋 Asignaciones</a>
+        <a href="especialidades.html">🎓 Especialidades</a>
+        <a href="empleado_especialidad.html" class="activo">🔗 Empleado - Especialidad</a>
+    </nav>
+
+</aside>
+
+<!-- CONTENIDO PRINCIPAL -->
+<div class="contenido">
+
+    <header class="topbar">
+        <div style="display:flex;align-items:center;gap:15px;">
+            <button class="btn-menu" onclick="alternarMenu()">☰</button>
+            <h2>Sistema de Administración Aeroportuaria</h2>
+        </div>
+
+        <div class="usuario">
+            Administrador | AeroGestión
+        </div>
+    </header>
+
+    <main>
+
+        <div class="breadcrumb">
+            Inicio / Gestión de personal / Empleado - Especialidad
+        </div>
+
+        <section class="encabezado">
+            <h1>🔗 Certificaciones del personal</h1>
+            <p>
+                Registra y administra las especialidades y certificaciones
+                correspondientes a cada empleado del aeropuerto.
+            </p>
+        </section>
+
+        <!-- FORMULARIO -->
+        <section class="card">
+
+            <div class="card-header">
+                <div>
+                    <h2 id="tituloFormulario">Registrar certificación</h2>
+                    <p>
+                        Selecciona al empleado, su especialidad y la fecha
+                        de certificación.
+                    </p>
+                </div>
+            </div>
+
+            <form id="formularioCertificacion" class="formulario">
+
+                <div class="campo">
+                    <label for="id_empleado">Empleado *</label>
+                    <select id="id_empleado" required>
+                        <option value="">Selecciona un empleado</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="id_especialidad">Especialidad *</label>
+                    <select id="id_especialidad" required>
+                        <option value="">Selecciona una especialidad</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="fecha_certificacion">
+                        Fecha de certificación *
+                    </label>
+                    <input
+                        type="date"
+                        id="fecha_certificacion"
+                        required
+                    >
+                </div>
+
+                <div class="acciones-formulario">
+
+                    <button type="submit" id="btnGuardar" class="btn-principal">
+                        Registrar certificación
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn-secundario"
+                        id="btnCancelar"
+                        onclick="cancelarEdicion()"
+                        hidden
+                    >
+                        Cancelar edición
+                    </button>
+
+                </div>
+
+            </form>
+
+            <p id="mensaje"></p>
+
+        </section>
+
+        <!-- TABLA -->
+        <section class="card">
+
+            <div class="card-header">
+                <div>
+                    <h2>Certificaciones registradas</h2>
+                    <p>
+                        Consulta y administra las certificaciones asignadas
+                        al personal.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    class="btn-actualizar"
+                    onclick="cargarCertificaciones()"
+                >
+                    ↻ Actualizar tabla
+                </button>
+            </div>
+
+            <div class="tabla-contenedor">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID Empleado</th>
+                            <th>Empleado</th>
+                            <th>ID Especialidad</th>
+                            <th>Especialidad</th>
+                            <th>Fecha de certificación</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tablaCertificaciones">
+                        <tr>
+                            <td colspan="6" class="sin-datos">
+                                Cargando información...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+let modoEdicion = false;
+let empleadoOriginal = null;
+let especialidadOriginal = null;
+
+const formulario = document.getElementById('formularioCertificacion');
+const selectEmpleado = document.getElementById('id_empleado');
+const selectEspecialidad = document.getElementById('id_especialidad');
+const fechaInput = document.getElementById('fecha_certificacion');
+const mensaje = document.getElementById('mensaje');
+const tabla = document.getElementById('tablaCertificaciones');
+
+// MENÚ RESPONSIVE
+function alternarMenu() {
+    document.getElementById('sidebar').classList.toggle('abierto');
+}
+
+// MOSTRAR MENSAJES
+function mostrarMensaje(texto, tipo = 'error') {
+    mensaje.textContent = texto;
+    mensaje.className = tipo;
+}
+
+// CARGAR EMPLEADOS
+async function cargarEmpleados() {
+    try {
+        const respuesta = await fetch('/api/empleados');
+
+        if (!respuesta.ok) {
+            throw new Error('No se pudieron cargar los empleados.');
+        }
+
+        const empleados = await respuesta.json();
+
+        selectEmpleado.innerHTML =
+            '<option value="">Selecciona un empleado</option>';
+
+        empleados.forEach(empleado => {
+            const opcion = document.createElement('option');
+
+            opcion.value = empleado.id_empleado;
+            opcion.textContent =
+                `${empleado.nombres} ${empleado.apellidos}`;
+
+            selectEmpleado.appendChild(opcion);
+        });
+
+    } catch (error) {
+        mostrarMensaje(error.message);
+    }
+}
+
+// CARGAR ESPECIALIDADES
+async function cargarEspecialidades() {
+    try {
+        const respuesta = await fetch('/api/especialidades');
+
+        if (!respuesta.ok) {
+            throw new Error('No se pudieron cargar las especialidades.');
+        }
+
+        const especialidades = await respuesta.json();
+
+        selectEspecialidad.innerHTML =
+            '<option value="">Selecciona una especialidad</option>';
+
+        especialidades.forEach(especialidad => {
+            const opcion = document.createElement('option');
+
+            opcion.value = especialidad.id_especialidad;
+            opcion.textContent = especialidad.nombre;
+
+            selectEspecialidad.appendChild(opcion);
+        });
+
+    } catch (error) {
+        mostrarMensaje(error.message);
+    }
+}
+
+// CARGAR CERTIFICACIONES
+async function cargarCertificaciones() {
+    tabla.innerHTML =
+        '<tr><td colspan="6" class="sin-datos">Cargando...</td></tr>';
+
+    try {
+        const respuesta = await fetch('/api/empleado-especialidad');
+
+        if (!respuesta.ok) {
+            throw new Error('No se pudieron consultar las certificaciones.');
+        }
+
+        const datos = await respuesta.json();
+
+        if (!Array.isArray(datos) || datos.length === 0) {
+            tabla.innerHTML =
+                '<tr><td colspan="6" class="sin-datos">No hay certificaciones registradas.</td></tr>';
+            return;
+        }
+
+        tabla.innerHTML = '';
+
+        datos.forEach(registro => {
+            const fila = document.createElement('tr');
+
+            const fecha = registro.fecha_certificacion
+                ? registro.fecha_certificacion.substring(0, 10)
+                : '';
+
+            const fechaMostrar = fecha
+                ? fecha.split('-').reverse().join('/')
+                : '';
+
+            const celdas = [
+                registro.id_empleado,
+                registro.empleado,
+                registro.id_especialidad,
+                registro.especialidad,
+                fechaMostrar
+            ];
+
+            celdas.forEach(valor => {
+                const celda = document.createElement('td');
+                celda.textContent = valor ?? '';
+                fila.appendChild(celda);
+            });
+
+            const celdaAcciones = document.createElement('td');
+            const contenedorAcciones = document.createElement('div');
+
+            contenedorAcciones.className = 'acciones-tabla';
+
+            const botonEditar = document.createElement('button');
+            botonEditar.textContent = 'Editar';
+            botonEditar.className = 'btn-editar';
+            botonEditar.addEventListener('click', () => {
+                editarCertificacion(registro);
+            });
+
+            const botonEliminar = document.createElement('button');
+            botonEliminar.textContent = 'Eliminar';
+            botonEliminar.className = 'btn-eliminar';
+            botonEliminar.addEventListener('click', () => {
+                eliminarCertificacion(
+                    registro.id_empleado,
+                    registro.id_especialidad
+                );
+            });
+
+            contenedorAcciones.appendChild(botonEditar);
+            contenedorAcciones.appendChild(botonEliminar);
+
+            celdaAcciones.appendChild(contenedorAcciones);
+            fila.appendChild(celdaAcciones);
+
+            tabla.appendChild(fila);
+        });
+
+    } catch (error) {
+        tabla.innerHTML =
+            '<tr><td colspan="6" class="sin-datos">Error al cargar información.</td></tr>';
+
+        mostrarMensaje(error.message);
+    }
+}
+
+// REGISTRAR O ACTUALIZAR CERTIFICACIÓN
+formulario.addEventListener('submit', async function(evento) {
+    evento.preventDefault();
+
+    const id_empleado = selectEmpleado.value;
+    const id_especialidad = selectEspecialidad.value;
+    const fecha_certificacion = fechaInput.value;
+
+    if (!id_empleado || !id_especialidad || !fecha_certificacion) {
+        mostrarMensaje('Completa todos los campos.');
+        return;
+    }
+
+    const datos = {
+        id_empleado,
+        id_especialidad,
+        fecha_certificacion
+    };
+
+    try {
+        let respuesta;
+
+        if (modoEdicion) {
+            respuesta = await fetch(
+                `/api/empleado-especialidad/${empleadoOriginal}/${especialidadOriginal}`,
+                {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        fecha_certificacion
+                    })
+                }
+            );
+        } else {
+            respuesta = await fetch('/api/empleado-especialidad', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(datos)
+            });
+        }
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok) {
+            throw new Error(resultado.mensaje || 'No se pudo guardar.');
+        }
+
+        mostrarMensaje(resultado.mensaje, 'exito');
+
+        cancelarEdicion();
+        await cargarCertificaciones();
+
+    } catch (error) {
+        mostrarMensaje(error.message);
+    }
+});
+
+// EDITAR CERTIFICACIÓN
+function editarCertificacion(registro) {
+    modoEdicion = true;
+
+    empleadoOriginal = registro.id_empleado;
+    especialidadOriginal = registro.id_especialidad;
+
+    selectEmpleado.value = registro.id_empleado;
+    selectEspecialidad.value = registro.id_especialidad;
+
+    fechaInput.value = registro.fecha_certificacion
+        ? registro.fecha_certificacion.substring(0, 10)
+        : '';
+
+    // La clave compuesta no se modifica durante la edición.
+    selectEmpleado.disabled = true;
+    selectEspecialidad.disabled = true;
+
+    document.getElementById('tituloFormulario').textContent =
+        'Editar fecha de certificación';
+
+    document.getElementById('btnGuardar').textContent =
+        'Guardar cambios';
+
+    document.getElementById('btnCancelar').hidden = false;
+
+    mostrarMensaje('Modifica la fecha de certificación.', 'exito');
+
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+}
+
+// CANCELAR EDICIÓN
+function cancelarEdicion() {
+    modoEdicion = false;
+    empleadoOriginal = null;
+    especialidadOriginal = null;
+
+    formulario.reset();
+
+    selectEmpleado.disabled = false;
+    selectEspecialidad.disabled = false;
+
+    document.getElementById('tituloFormulario').textContent =
+        'Registrar certificación';
+
+    document.getElementById('btnGuardar').textContent =
+        'Registrar certificación';
+
+    document.getElementById('btnCancelar').hidden = true;
+}
+
+// ELIMINAR CERTIFICACIÓN
+async function eliminarCertificacion(idEmpleado, idEspecialidad) {
+    const confirmar = confirm(
+        '¿Estás seguro de eliminar esta certificación?'
+    );
+
+    if (!confirmar) {
+        return;
+    }
+
+    try {
+        const respuesta = await fetch(
+            `/api/empleado-especialidad/${idEmpleado}/${idEspecialidad}`,
+            {
+                method: 'DELETE'
+            }
+        );
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok) {
+            throw new Error(resultado.mensaje || 'No se pudo eliminar.');
+        }
+
+        mostrarMensaje(resultado.mensaje, 'exito');
+
+        if (
+            modoEdicion &&
+            empleadoOriginal == idEmpleado &&
+            especialidadOriginal == idEspecialidad
+        ) {
+            cancelarEdicion();
+        }
+
+        await cargarCertificaciones();
+
+    } catch (error) {
+        mostrarMensaje(error.message);
+    }
+}
+
+// INICIAR PÁGINA
+async function iniciarPagina() {
+    await cargarEmpleados();
+    await cargarEspecialidades();
+    await cargarCertificaciones();
+}
+
+iniciarPagina();
+</script>
+
+</body>
+</html>

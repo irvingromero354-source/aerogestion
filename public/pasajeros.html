@@ -1,0 +1,836 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pasajeros | AeroGestión</title>
+
+    <style>
+        :root {
+            --oscuro: #10243d;
+            --azul: #183b65;
+            --azul-claro: #2563a6;
+            --fondo: #f1f5f9;
+            --texto: #1e293b;
+            --gris: #64748b;
+            --borde: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: var(--fondo);
+            color: var(--texto);
+        }
+
+        /* BARRA LATERAL */
+        .sidebar {
+            width: 255px;
+            height: 100vh;
+            background: var(--oscuro);
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: transform .3s;
+        }
+
+        .logo {
+            padding: 25px 20px;
+            font-size: 23px;
+            font-weight: bold;
+            border-bottom: 1px solid #ffffff20;
+        }
+
+        .logo span {
+            color: #60a5fa;
+        }
+
+        .grupo-menu {
+            padding: 18px 15px 5px;
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .menu a {
+            display: block;
+            color: #cbd5e1;
+            text-decoration: none;
+            padding: 12px 20px;
+            margin: 3px 10px;
+            border-radius: 7px;
+            font-size: 14px;
+            transition: .2s;
+        }
+
+        .menu a:hover,
+        .menu a.activo {
+            background: var(--azul-claro);
+            color: white;
+        }
+
+        /* CONTENIDO */
+        .contenido {
+            margin-left: 255px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 75px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 35px;
+            border-bottom: 1px solid var(--borde);
+        }
+
+        .topbar h2 {
+            margin: 0;
+            font-size: 19px;
+            color: var(--oscuro);
+        }
+
+        .usuario {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--gris);
+            font-size: 14px;
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            background: #dbeafe;
+            color: var(--azul);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .menu-movil {
+            display: none;
+            border: none;
+            background: var(--azul);
+            color: white;
+            padding: 9px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 19px;
+        }
+
+        main {
+            max-width: 1600px;
+            margin: auto;
+            padding: 32px 35px;
+        }
+
+        .encabezado {
+            margin-bottom: 25px;
+        }
+
+        .breadcrumb {
+            color: var(--gris);
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .encabezado h1 {
+            color: var(--oscuro);
+            font-size: 28px;
+            margin: 0 0 8px;
+        }
+
+        .encabezado p {
+            color: var(--gris);
+            margin: 0;
+            font-size: 14px;
+        }
+
+        /* TARJETAS */
+        .tarjeta {
+            background: white;
+            border: 1px solid var(--borde);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px #00000008;
+        }
+
+        .titulo-tarjeta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .icono-tarjeta {
+            width: 42px;
+            height: 42px;
+            background: #dbeafe;
+            color: var(--azul);
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+        }
+
+        .titulo-tarjeta h2 {
+            color: var(--oscuro);
+            font-size: 19px;
+            margin: 0 0 4px;
+        }
+
+        .titulo-tarjeta p {
+            color: var(--gris);
+            font-size: 13px;
+            margin: 0;
+        }
+
+        /* FORMULARIO */
+        .formulario {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(180px, 1fr));
+            gap: 18px;
+        }
+
+        .campo {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: bold;
+            color: #334155;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            outline: none;
+            background: white;
+            color: var(--texto);
+            font-size: 14px;
+        }
+
+        input:focus {
+            border-color: var(--azul-claro);
+            box-shadow: 0 0 0 3px #2563a620;
+        }
+
+        .acciones-formulario {
+            grid-column: 1 / -1;
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        button {
+            border: none;
+            border-radius: 7px;
+            padding: 11px 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        button:hover {
+            opacity: .88;
+            transform: translateY(-1px);
+        }
+
+        .registrar {
+            background: var(--azul-claro);
+            color: white;
+        }
+
+        .editar {
+            background: #2563eb;
+            color: white;
+            padding: 8px 11px;
+            margin: 2px;
+            font-size: 12px;
+        }
+
+        .eliminar {
+            background: #dc2626;
+            color: white;
+            padding: 8px 11px;
+            margin: 2px;
+            font-size: 12px;
+        }
+
+        .cancelar {
+            background: #64748b;
+            color: white;
+        }
+
+        /* TABLA */
+        .tabla-contenedor {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 950px;
+            border-collapse: collapse;
+            margin-top: 5px;
+        }
+
+        th {
+            background: var(--oscuro);
+            color: white;
+            padding: 15px 12px;
+            text-align: center;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 13px 12px;
+            border-bottom: 1px solid var(--borde);
+            text-align: center;
+            font-size: 13px;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .estadistica {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            padding: 16px 20px;
+            border-radius: 9px;
+            margin-bottom: 20px;
+        }
+
+        .estadistica-icono {
+            font-size: 26px;
+        }
+
+        .estadistica strong {
+            display: block;
+            font-size: 21px;
+            color: var(--azul);
+        }
+
+        .estadistica span {
+            color: var(--gris);
+            font-size: 12px;
+        }
+
+        #mensaje {
+            margin-top: 16px;
+            font-size: 13px;
+        }
+
+        footer {
+            padding: 22px;
+            text-align: center;
+            color: var(--gris);
+            font-size: 12px;
+            border-top: 1px solid var(--borde);
+            background: white;
+        }
+
+        @media (max-width: 1100px) {
+            .formulario {
+                grid-template-columns: repeat(2, minmax(180px, 1fr));
+            }
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.abierto {
+                transform: translateX(0);
+            }
+
+            .contenido {
+                margin-left: 0;
+            }
+
+            .menu-movil {
+                display: block;
+            }
+
+            .topbar {
+                padding: 0 20px;
+            }
+
+            main {
+                padding: 25px 20px;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .formulario {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar h2 {
+                font-size: 16px;
+            }
+
+            .usuario span {
+                display: none;
+            }
+
+            .encabezado h1 {
+                font-size: 23px;
+            }
+
+            .tarjeta {
+                padding: 18px;
+            }
+
+            .acciones-formulario {
+                flex-direction: column;
+            }
+
+            .acciones-formulario button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar" id="sidebar">
+
+    <div class="logo">✈ Aero<span>Gestión</span></div>
+
+    <nav class="menu">
+
+        <div class="grupo-menu">MENÚ PRINCIPAL</div>
+        <a href="index.html">🏠 Panel principal</a>
+        <a href="aeropuertos.html">🌎 Aeropuertos</a>
+        <a href="aerolineas.html">✈ Aerolíneas</a>
+        <a href="terminales.html">🏢 Terminales</a>
+        <a href="puertas.html">🚪 Puertas</a>
+        <a href="aeronaves.html">🛩 Aeronaves</a>
+        <a href="vuelos.html">🛫 Vuelos</a>
+        <a href="vuelo_puertas.html">🔗 Vuelo - Puertas</a>
+
+        <div class="grupo-menu">GESTIÓN DE PASAJEROS</div>
+        <a href="pasajeros.html" class="activo">👥 Pasajeros</a>
+        <a href="reservaciones.html">📋 Reservaciones</a>
+        <a href="boletos.html">🎫 Boletos</a>
+        <a href="equipajes.html">🧳 Equipajes</a>
+        <a href="pagos.html">💳 Pagos</a>
+
+        <div class="grupo-menu">GESTIÓN DE PERSONAL</div>
+        <a href="empleados.html">👨‍💼 Empleados</a>
+        <a href="empleado_vuelo.html">👥 Empleado - Vuelo</a>
+        <a href="especialidades.html">📚 Especialidades</a>
+        <a href="empleado_especialidad.html">🔗 Empleado - Especialidad</a>
+
+    </nav>
+</aside>
+
+<div class="contenido">
+
+    <header class="topbar">
+        <div style="display:flex; align-items:center; gap:15px;">
+            <button class="menu-movil" onclick="toggleMenu()">☰</button>
+            <h2>Administración de pasajeros</h2>
+        </div>
+
+        <div class="usuario">
+            <div class="avatar">A</div>
+            <span>Administrador</span>
+        </div>
+    </header>
+
+    <main>
+
+        <section class="encabezado">
+            <div class="breadcrumb">Panel principal / Gestión de pasajeros</div>
+            <h1>👥 Gestión de pasajeros</h1>
+            <p>Registra, consulta, actualiza y administra la información de los pasajeros.</p>
+        </section>
+
+        <!-- FORMULARIO -->
+        <section class="tarjeta">
+
+            <div class="titulo-tarjeta">
+                <div class="icono-tarjeta">📝</div>
+                <div>
+                    <h2 id="tituloFormulario">Registrar pasajero</h2>
+                    <p>Completa los datos personales del pasajero.</p>
+                </div>
+            </div>
+
+            <form id="formularioPasajero">
+
+                <div class="formulario">
+
+                    <div class="campo">
+                        <label for="nombres">Nombres *</label>
+                        <input type="text" id="nombres" maxlength="80"
+                               placeholder="Nombre(s)" required>
+                    </div>
+
+                    <div class="campo">
+                        <label for="apellidos">Apellidos *</label>
+                        <input type="text" id="apellidos" maxlength="100"
+                               placeholder="Apellidos" required>
+                    </div>
+
+                    <div class="campo">
+                        <label for="fecha_nacimiento">Fecha de nacimiento *</label>
+                        <input type="date" id="fecha_nacimiento" required>
+                    </div>
+
+                    <div class="campo">
+                        <label for="documento">Documento *</label>
+                        <input type="text" id="documento" maxlength="30"
+                               placeholder="Número de documento" required>
+                    </div>
+
+                    <div class="campo">
+                        <label for="nacionalidad">Nacionalidad *</label>
+                        <input type="text" id="nacionalidad" maxlength="60"
+                               placeholder="Nacionalidad" required>
+                    </div>
+
+                    <div class="campo">
+                        <label for="correo">Correo electrónico</label>
+                        <input type="email" id="correo" maxlength="120"
+                               placeholder="ejemplo@correo.com">
+                    </div>
+
+                    <div class="acciones-formulario">
+                        <button type="submit" class="registrar" id="btnGuardar">
+                            Registrar pasajero
+                        </button>
+
+                        <button type="button" class="cancelar"
+                                id="btnCancelar" hidden onclick="cancelarEdicion()">
+                            Cancelar edición
+                        </button>
+                    </div>
+
+                </div>
+
+            </form>
+
+            <p id="mensaje"></p>
+
+        </section>
+
+        <!-- LISTADO -->
+        <section class="tarjeta">
+
+            <div class="titulo-tarjeta">
+                <div class="icono-tarjeta">📋</div>
+                <div>
+                    <h2>Lista de pasajeros</h2>
+                    <p>Consulta y administra los pasajeros registrados en el sistema.</p>
+                </div>
+            </div>
+
+            <div class="estadistica">
+                <div class="estadistica-icono">👥</div>
+                <div>
+                    <strong id="totalPasajeros">0</strong>
+                    <span>Pasajeros registrados</span>
+                </div>
+            </div>
+
+            <div class="tabla-contenedor">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombres</th>
+                            <th>Apellidos</th>
+                            <th>Fecha de nacimiento</th>
+                            <th>Documento</th>
+                            <th>Nacionalidad</th>
+                            <th>Correo</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tablaPasajeros">
+                        <tr>
+                            <td colspan="8">Cargando pasajeros...</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        Sistema de Administración Aeroportuaria | AeroGestión © 2026
+    </footer>
+
+</div>
+
+<script>
+    const API = '/api/pasajeros';
+
+    let idEditando = null;
+
+    const formulario = document.getElementById('formularioPasajero');
+    const tabla = document.getElementById('tablaPasajeros');
+    const mensaje = document.getElementById('mensaje');
+
+    const campoNombres = document.getElementById('nombres');
+    const campoApellidos = document.getElementById('apellidos');
+    const campoFecha = document.getElementById('fecha_nacimiento');
+    const campoDocumento = document.getElementById('documento');
+    const campoNacionalidad = document.getElementById('nacionalidad');
+    const campoCorreo = document.getElementById('correo');
+
+    function toggleMenu() {
+        document.getElementById('sidebar').classList.toggle('abierto');
+    }
+
+    // MOSTRAR MENSAJES
+    function mostrarMensaje(texto, error = false) {
+        mensaje.textContent = texto;
+        mensaje.style.color = error ? '#dc2626' : '#087443';
+    }
+
+    // CARGAR PASAJEROS
+    async function cargarPasajeros() {
+        try {
+            const respuesta = await fetch(API);
+
+            if (!respuesta.ok) {
+                throw new Error('No se pudieron consultar los pasajeros');
+            }
+
+            const pasajeros = await respuesta.json();
+
+            tabla.innerHTML = '';
+
+            if (pasajeros.length === 0) {
+                tabla.innerHTML = `
+                    <tr>
+                        <td colspan="8">No hay pasajeros registrados</td>
+                    </tr>
+                `;
+
+                document.getElementById('totalPasajeros').textContent = '0';
+                return;
+            }
+
+            pasajeros.forEach(p => {
+                const fila = document.createElement('tr');
+
+                const valores = [
+                    p.id_pasajero,
+                    p.nombres,
+                    p.apellidos,
+                    String(p.fecha_nacimiento).substring(0, 10),
+                    p.documento,
+                    p.nacionalidad,
+                    p.correo || 'Sin correo'
+                ];
+
+                valores.forEach(valor => {
+                    const celda = document.createElement('td');
+                    celda.textContent = valor ?? '';
+                    fila.appendChild(celda);
+                });
+
+                const acciones = document.createElement('td');
+
+                const botonEditar = document.createElement('button');
+                botonEditar.textContent = 'Editar';
+                botonEditar.className = 'editar';
+                botonEditar.addEventListener('click', () => editarPasajero(p.id_pasajero));
+
+                const botonEliminar = document.createElement('button');
+                botonEliminar.textContent = 'Eliminar';
+                botonEliminar.className = 'eliminar';
+                botonEliminar.addEventListener('click', () => eliminarPasajero(p.id_pasajero));
+
+                acciones.appendChild(botonEditar);
+                acciones.appendChild(botonEliminar);
+
+                fila.appendChild(acciones);
+                tabla.appendChild(fila);
+            });
+
+            document.getElementById('totalPasajeros').textContent =
+                pasajeros.length;
+
+        } catch (error) {
+            tabla.innerHTML = `
+                <tr>
+                    <td colspan="8">Error al cargar los pasajeros</td>
+                </tr>
+            `;
+
+            document.getElementById('totalPasajeros').textContent = '0';
+            mostrarMensaje(error.message, true);
+        }
+    }
+
+    // REGISTRAR O ACTUALIZAR
+    formulario.addEventListener('submit', async (evento) => {
+        evento.preventDefault();
+
+        const datos = {
+            nombres: campoNombres.value.trim(),
+            apellidos: campoApellidos.value.trim(),
+            fecha_nacimiento: campoFecha.value,
+            documento: campoDocumento.value.trim(),
+            nacionalidad: campoNacionalidad.value.trim(),
+            correo: campoCorreo.value.trim()
+        };
+
+        try {
+            const url = idEditando
+                ? `${API}/${idEditando}`
+                : API;
+
+            const metodo = idEditando ? 'PUT' : 'POST';
+
+            const respuesta = await fetch(url, {
+                method: metodo,
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(datos)
+            });
+
+            const resultado = await respuesta.json();
+
+            if (!respuesta.ok) {
+                throw new Error(resultado.mensaje || 'No se pudo guardar el pasajero');
+            }
+
+            mostrarMensaje(resultado.mensaje);
+
+            formulario.reset();
+            cancelarEdicion();
+            await cargarPasajeros();
+
+        } catch (error) {
+            mostrarMensaje(error.message, true);
+        }
+    });
+
+    // EDITAR PASAJERO
+    async function editarPasajero(id) {
+        try {
+            const respuesta = await fetch(`${API}/${id}`);
+            const pasajero = await respuesta.json();
+
+            if (!respuesta.ok) {
+                throw new Error(pasajero.mensaje || 'No se pudo consultar el pasajero');
+            }
+
+            idEditando = id;
+
+            campoNombres.value = pasajero.nombres;
+            campoApellidos.value = pasajero.apellidos;
+            campoFecha.value = String(pasajero.fecha_nacimiento).substring(0, 10);
+            campoDocumento.value = pasajero.documento;
+            campoNacionalidad.value = pasajero.nacionalidad;
+            campoCorreo.value = pasajero.correo || '';
+
+            document.getElementById('tituloFormulario').textContent =
+                'Editar pasajero';
+
+            document.getElementById('btnGuardar').textContent =
+                'Guardar cambios';
+
+            document.getElementById('btnCancelar').hidden = false;
+
+            mostrarMensaje('Editando pasajero número ' + id);
+
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+
+        } catch (error) {
+            mostrarMensaje(error.message, true);
+        }
+    }
+
+    // CANCELAR EDICIÓN
+    function cancelarEdicion() {
+        idEditando = null;
+        formulario.reset();
+
+        document.getElementById('tituloFormulario').textContent =
+            'Registrar pasajero';
+
+        document.getElementById('btnGuardar').textContent =
+            'Registrar pasajero';
+
+        document.getElementById('btnCancelar').hidden = true;
+    }
+
+    // ELIMINAR PASAJERO
+    async function eliminarPasajero(id) {
+        const confirmar = confirm(
+            '¿Estás seguro de eliminar el pasajero número ' + id + '?'
+        );
+
+        if (!confirmar) {
+            return;
+        }
+
+        try {
+            const respuesta = await fetch(`${API}/${id}`, {
+                method: 'DELETE'
+            });
+
+            const resultado = await respuesta.json();
+
+            if (!respuesta.ok) {
+                throw new Error(resultado.mensaje || 'No se pudo eliminar el pasajero');
+            }
+
+            mostrarMensaje(resultado.mensaje);
+            await cargarPasajeros();
+
+        } catch (error) {
+            mostrarMensaje(error.message, true);
+        }
+    }
+
+    // CARGAR AL ABRIR LA PÁGINA
+    cargarPasajeros();
+</script>
+
+</body>
+</html>

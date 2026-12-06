@@ -1,0 +1,872 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equipajes | AeroGestión</title>
+
+    <style>
+        :root {
+            --oscuro: #10243d;
+            --azul: #183b65;
+            --azul-claro: #2563a6;
+            --fondo: #f1f5f9;
+            --texto: #1e293b;
+            --gris: #64748b;
+            --borde: #e2e8f0;
+            --verde: #15803d;
+            --rojo: #dc2626;
+            --naranja: #d97706;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--fondo);
+            color: var(--texto);
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 255px;
+            height: 100vh;
+            background: var(--oscuro);
+            color: white;
+            overflow-y: auto;
+            z-index: 1000;
+            padding-bottom: 25px;
+        }
+
+        .logo {
+            padding: 25px 20px;
+            font-size: 22px;
+            font-weight: bold;
+            border-bottom: 1px solid #ffffff20;
+        }
+
+        .logo span {
+            margin-right: 8px;
+        }
+
+        .grupo-menu {
+            padding: 20px 12px 5px;
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #dbeafe;
+            text-decoration: none;
+            padding: 12px 18px;
+            margin: 3px 10px;
+            border-radius: 7px;
+            font-size: 14px;
+            transition: .2s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.activo {
+            background: var(--azul-claro);
+            color: white;
+        }
+
+        .principal {
+            margin-left: 255px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 75px;
+            background: white;
+            border-bottom: 1px solid var(--borde);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 35px;
+        }
+
+        .topbar h2 {
+            margin: 0;
+            font-size: 19px;
+            color: var(--oscuro);
+        }
+
+        .usuario {
+            color: var(--gris);
+            font-size: 14px;
+        }
+
+        .contenido {
+            max-width: 1600px;
+            margin: auto;
+            padding: 30px 35px;
+        }
+
+        .breadcrumb {
+            color: var(--gris);
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .encabezado-pagina {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .encabezado-pagina h1 {
+            color: var(--oscuro);
+            font-size: 27px;
+            margin: 0 0 8px;
+        }
+
+        .encabezado-pagina p {
+            margin: 0;
+            color: var(--gris);
+            font-size: 14px;
+        }
+
+        .tarjeta {
+            background: white;
+            border: 1px solid var(--borde);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px #00000008;
+        }
+
+        .titulo-seccion {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .titulo-seccion h2 {
+            margin: 0;
+            color: var(--oscuro);
+            font-size: 19px;
+        }
+
+        .formulario {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .campo {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: bold;
+            color: #334155;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+            color: var(--texto);
+            background: white;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--azul-claro);
+            box-shadow: 0 0 0 3px #2563a61a;
+        }
+
+        button {
+            border: none;
+            border-radius: 7px;
+            padding: 11px 17px;
+            background: var(--azul-claro);
+            color: white;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        button:hover {
+            filter: brightness(.9);
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .acciones-formulario {
+            grid-column: 1 / -1;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 5px;
+        }
+
+        .btn-guardar {
+            background: var(--verde);
+        }
+
+        .btn-cancelar {
+            background: #64748b;
+        }
+
+        .btn-actualizar {
+            background: var(--azul);
+        }
+
+        .btn-editar {
+            background: var(--naranja);
+            padding: 8px 11px;
+            margin: 2px;
+        }
+
+        .btn-eliminar {
+            background: var(--rojo);
+            padding: 8px 11px;
+            margin: 2px;
+        }
+
+        .tabla-contenedor {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 950px;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: var(--oscuro);
+            color: white;
+        }
+
+        th {
+            padding: 14px 12px;
+            text-align: left;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 13px 12px;
+            border-bottom: 1px solid var(--borde);
+            font-size: 13px;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .sin-registros {
+            text-align: center;
+            padding: 25px;
+            color: var(--gris);
+        }
+
+        #mensaje {
+            display: none;
+            padding: 12px 15px;
+            border-radius: 7px;
+            margin: 20px 0 0;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        #mensaje.exito {
+            display: block;
+            color: var(--verde);
+            background: #dcfce7;
+        }
+
+        #mensaje.error {
+            display: block;
+            color: var(--rojo);
+            background: #fee2e2;
+        }
+
+        .pie {
+            text-align: center;
+            padding: 20px;
+            color: var(--gris);
+            font-size: 12px;
+        }
+
+        .menu-movil {
+            display: none;
+            background: var(--oscuro);
+            color: white;
+            border: none;
+            padding: 9px 12px;
+            border-radius: 6px;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: .25s;
+            }
+
+            .sidebar.abierto {
+                transform: translateX(0);
+            }
+
+            .principal {
+                margin-left: 0;
+            }
+
+            .menu-movil {
+                display: inline-block;
+            }
+
+            .topbar {
+                padding: 0 18px;
+            }
+
+            .contenido {
+                padding: 25px 18px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .formulario {
+                grid-template-columns: 1fr;
+            }
+
+            .acciones-formulario {
+                grid-column: 1;
+            }
+
+            .tarjeta {
+                padding: 18px;
+            }
+
+            .encabezado-pagina h1 {
+                font-size: 23px;
+            }
+
+            .usuario {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar" id="sidebar">
+    <div class="logo"><span>✈️</span> AeroGestión</div>
+
+    <div class="grupo-menu">MENÚ PRINCIPAL</div>
+    <a href="index.html">🏠 Panel principal</a>
+    <a href="aeropuertos.html">🌎 Aeropuertos</a>
+    <a href="aerolineas.html">✈️ Aerolíneas</a>
+    <a href="terminales.html">🏢 Terminales</a>
+    <a href="puertas.html">🚪 Puertas</a>
+    <a href="aeronaves.html">🛩️ Aeronaves</a>
+    <a href="vuelos.html">🛫 Vuelos</a>
+    <a href="vuelo_puertas.html">🔗 Vuelo - Puertas</a>
+
+    <div class="grupo-menu">GESTIÓN DE PASAJEROS</div>
+    <a href="pasajeros.html">👥 Pasajeros</a>
+    <a href="reservaciones.html">📅 Reservaciones</a>
+    <a href="boletos.html">🎫 Boletos</a>
+    <a href="equipajes.html" class="activo">🧳 Equipajes</a>
+    <a href="pagos.html">💳 Pagos</a>
+
+    <div class="grupo-menu">GESTIÓN DE PERSONAL</div>
+    <a href="empleados.html">👨‍💼 Empleados</a>
+    <a href="empleado_vuelo.html">👥 Empleado - Vuelo</a>
+    <a href="especialidades.html">📋 Especialidades</a>
+    <a href="empleado_especialidad.html">🔗 Empleado - Especialidad</a>
+</aside>
+
+<div class="principal">
+
+    <header class="topbar">
+        <div style="display:flex;align-items:center;gap:15px;">
+            <button class="menu-movil" onclick="toggleMenu()">☰</button>
+            <h2>Administración del sistema</h2>
+        </div>
+        <div class="usuario">✈️ Sistema Aeroportuario</div>
+    </header>
+
+    <main class="contenido">
+
+        <div class="breadcrumb">
+            Panel principal / Gestión de pasajeros / Equipajes
+        </div>
+
+        <div class="encabezado-pagina">
+            <div>
+                <h1>🧳 Administración de Equipajes</h1>
+                <p>Registra, consulta y administra los equipajes asociados a los boletos.</p>
+            </div>
+        </div>
+
+        <section class="tarjeta">
+
+            <div class="titulo-seccion">
+                <h2 id="tituloFormulario">Registrar equipaje</h2>
+            </div>
+
+            <form id="formularioEquipaje">
+
+                <div class="formulario">
+
+                    <div class="campo">
+                        <label for="id_boleto">Boleto *</label>
+                        <select id="id_boleto" required>
+                            <option value="">Selecciona un boleto</option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
+                        <label for="codigo_etiqueta">Código de etiqueta *</label>
+                        <input
+                            type="text"
+                            id="codigo_etiqueta"
+                            placeholder="Ej. EQP1001"
+                            required
+                        >
+                    </div>
+
+                    <div class="campo">
+                        <label for="peso_kg">Peso en kilogramos *</label>
+                        <input
+                            type="number"
+                            id="peso_kg"
+                            min="0.01"
+                            step="0.01"
+                            placeholder="Ej. 20.50"
+                            required
+                        >
+                    </div>
+
+                    <div class="campo">
+                        <label for="estado">Estado *</label>
+                        <input
+                            type="text"
+                            id="estado"
+                            placeholder="Ej. Registrado"
+                            required
+                        >
+                    </div>
+
+                    <div class="acciones-formulario">
+                        <button
+                            type="submit"
+                            class="btn-guardar"
+                            id="btnGuardar"
+                        >
+                            Registrar equipaje
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn-cancelar"
+                            id="btnCancelar"
+                            hidden
+                        >
+                            Cancelar edición
+                        </button>
+                    </div>
+
+                </div>
+
+            </form>
+
+            <p id="mensaje" role="status" aria-live="polite"></p>
+
+        </section>
+
+        <section class="tarjeta">
+
+            <div class="titulo-seccion">
+                <h2>Lista de equipajes registrados</h2>
+
+                <button
+                    type="button"
+                    class="btn-actualizar"
+                    onclick="cargarEquipajes()"
+                >
+                    ↻ Actualizar información
+                </button>
+            </div>
+
+            <div class="tabla-contenedor">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID Equipaje</th>
+                            <th>ID Boleto</th>
+                            <th>Código de etiqueta</th>
+                            <th>Pasajero</th>
+                            <th>Vuelo</th>
+                            <th>Peso (kg)</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tablaEquipajes">
+                        <tr>
+                            <td colspan="8" class="sin-registros">
+                                Cargando equipajes...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+        <footer class="pie">
+            AeroGestión © 2026 | Sistema de Administración Aeroportuaria
+        </footer>
+
+    </main>
+</div>
+
+<script>
+    const formulario = document.getElementById('formularioEquipaje');
+    const tabla = document.getElementById('tablaEquipajes');
+    const mensaje = document.getElementById('mensaje');
+    const selectorBoleto = document.getElementById('id_boleto');
+    const btnGuardar = document.getElementById('btnGuardar');
+    const btnCancelar = document.getElementById('btnCancelar');
+
+    let equipajesActuales = [];
+    let editandoId = null;
+
+    // MENÚ MÓVIL
+    function toggleMenu() {
+        document.getElementById('sidebar').classList.toggle('abierto');
+    }
+
+    // MOSTRAR MENSAJES
+    function mostrarMensaje(texto, error = false) {
+        if (!texto) {
+            mensaje.textContent = '';
+            mensaje.className = '';
+            return;
+        }
+
+        mensaje.textContent = texto;
+        mensaje.className = error ? 'error' : 'exito';
+    }
+
+    // CONSULTAR API
+    async function obtenerRespuesta(url, opciones = {}) {
+        const respuesta = await fetch(url, opciones);
+
+        let datos;
+
+        try {
+            datos = await respuesta.json();
+        } catch {
+            throw new Error('El servidor devolvió una respuesta no válida.');
+        }
+
+        if (!respuesta.ok) {
+            throw new Error(datos.mensaje || 'Ocurrió un error');
+        }
+
+        return datos;
+    }
+
+    // CARGAR BOLETOS
+    async function cargarBoletos() {
+        selectorBoleto.innerHTML =
+            '<option value="">Cargando boletos...</option>';
+
+        try {
+            const boletos = await obtenerRespuesta('/api/boletos');
+
+            selectorBoleto.innerHTML =
+                '<option value="">Selecciona un boleto</option>';
+
+            boletos.forEach(boleto => {
+                const opcion = document.createElement('option');
+
+                opcion.value = boleto.id_boleto;
+                opcion.textContent =
+                    `Boleto ${boleto.id_boleto} - ${boleto.pasajero} - ${boleto.codigo_vuelo}`;
+
+                selectorBoleto.appendChild(opcion);
+            });
+
+        } catch (error) {
+            selectorBoleto.innerHTML =
+                '<option value="">Error al cargar boletos</option>';
+
+            mostrarMensaje(
+                'Error al cargar boletos: ' + error.message,
+                true
+            );
+        }
+    }
+
+    // CARGAR EQUIPAJES
+    async function cargarEquipajes() {
+        tabla.innerHTML = `
+            <tr>
+                <td colspan="8" class="sin-registros">
+                    Cargando equipajes...
+                </td>
+            </tr>
+        `;
+
+        try {
+            equipajesActuales =
+                await obtenerRespuesta('/api/equipajes');
+
+            tabla.innerHTML = '';
+
+            if (equipajesActuales.length === 0) {
+                tabla.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="sin-registros">
+                            No hay equipajes registrados.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            equipajesActuales.forEach(equipaje => {
+                const fila = document.createElement('tr');
+
+                const valores = [
+                    equipaje.id_equipaje,
+                    equipaje.id_boleto,
+                    equipaje.codigo_etiqueta,
+                    equipaje.pasajero,
+                    equipaje.codigo_vuelo,
+                    Number(equipaje.peso_kg).toFixed(2),
+                    equipaje.estado
+                ];
+
+                valores.forEach(valor => {
+                    const celda = document.createElement('td');
+                    celda.textContent = valor ?? '';
+                    fila.appendChild(celda);
+                });
+
+                const celdaAcciones = document.createElement('td');
+
+                const btnEditar = document.createElement('button');
+                btnEditar.textContent = 'Editar';
+                btnEditar.className = 'btn-editar';
+                btnEditar.type = 'button';
+
+                btnEditar.addEventListener('click', () => {
+                    editarEquipaje(equipaje.id_equipaje);
+                });
+
+                const btnEliminar = document.createElement('button');
+                btnEliminar.textContent = 'Eliminar';
+                btnEliminar.className = 'btn-eliminar';
+                btnEliminar.type = 'button';
+
+                btnEliminar.addEventListener('click', () => {
+                    eliminarEquipaje(equipaje.id_equipaje);
+                });
+
+                celdaAcciones.appendChild(btnEditar);
+                celdaAcciones.appendChild(btnEliminar);
+
+                fila.appendChild(celdaAcciones);
+                tabla.appendChild(fila);
+            });
+
+        } catch (error) {
+            tabla.innerHTML = `
+                <tr>
+                    <td colspan="8" class="sin-registros">
+                        Error al cargar equipajes.
+                    </td>
+                </tr>
+            `;
+
+            mostrarMensaje(error.message, true);
+        }
+    }
+
+    // EDITAR EQUIPAJE
+    function editarEquipaje(id) {
+        const equipaje = equipajesActuales.find(
+            item => String(item.id_equipaje) === String(id)
+        );
+
+        if (!equipaje) {
+            mostrarMensaje('No se encontró el equipaje.', true);
+            return;
+        }
+
+        editandoId = id;
+
+        selectorBoleto.value = equipaje.id_boleto;
+
+        document.getElementById('codigo_etiqueta').value =
+            equipaje.codigo_etiqueta;
+
+        document.getElementById('peso_kg').value =
+            equipaje.peso_kg;
+
+        document.getElementById('estado').value =
+            equipaje.estado;
+
+        document.getElementById('tituloFormulario').textContent =
+            'Editar equipaje #' + id;
+
+        btnGuardar.textContent = 'Guardar cambios';
+        btnCancelar.hidden = false;
+
+        mostrarMensaje(
+            'Modifica los datos y presiona Guardar cambios.'
+        );
+
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+    }
+
+    // CANCELAR EDICIÓN
+    function cancelarEdicion() {
+        editandoId = null;
+        formulario.reset();
+
+        document.getElementById('tituloFormulario').textContent =
+            'Registrar equipaje';
+
+        btnGuardar.textContent = 'Registrar equipaje';
+        btnCancelar.hidden = true;
+
+        mostrarMensaje('');
+    }
+
+    // ELIMINAR EQUIPAJE
+    async function eliminarEquipaje(id) {
+        if (!confirm('¿Estás seguro de eliminar este equipaje?')) {
+            return;
+        }
+
+        try {
+            const datos = await obtenerRespuesta(
+                `/api/equipajes/${id}`,
+                {
+                    method: 'DELETE'
+                }
+            );
+
+            mostrarMensaje(datos.mensaje || 'Equipaje eliminado correctamente.');
+
+            if (String(editandoId) === String(id)) {
+                cancelarEdicion();
+            }
+
+            await cargarEquipajes();
+
+        } catch (error) {
+            mostrarMensaje(error.message, true);
+        }
+    }
+
+    // REGISTRAR O ACTUALIZAR
+    formulario.addEventListener('submit', async function(evento) {
+        evento.preventDefault();
+
+        const datos = {
+            id_boleto: selectorBoleto.value,
+            codigo_etiqueta:
+                document.getElementById('codigo_etiqueta').value.trim(),
+            peso_kg:
+                document.getElementById('peso_kg').value,
+            estado:
+                document.getElementById('estado').value.trim()
+        };
+
+        if (
+            !datos.id_boleto ||
+            !datos.codigo_etiqueta ||
+            !datos.peso_kg ||
+            Number(datos.peso_kg) <= 0 ||
+            !datos.estado
+        ) {
+            mostrarMensaje(
+                'Completa todos los campos correctamente.',
+                true
+            );
+            return;
+        }
+
+        try {
+            const url = editandoId
+                ? `/api/equipajes/${editandoId}`
+                : '/api/equipajes';
+
+            const metodo = editandoId ? 'PUT' : 'POST';
+
+            const resultado = await obtenerRespuesta(url, {
+                method: metodo,
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(datos)
+            });
+
+            mostrarMensaje(
+                resultado.mensaje || 'Operación realizada correctamente.'
+            );
+
+            cancelarEdicion();
+            await cargarEquipajes();
+
+        } catch (error) {
+            mostrarMensaje(error.message, true);
+        }
+    });
+
+    // BOTÓN CANCELAR
+    btnCancelar.addEventListener('click', cancelarEdicion);
+
+    // INICIAR PÁGINA
+    async function iniciarPagina() {
+        await cargarBoletos();
+        await cargarEquipajes();
+    }
+
+    iniciarPagina();
+</script>
+
+</body>
+</html>

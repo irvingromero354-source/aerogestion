@@ -1,0 +1,916 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boletos | AeroGestión</title>
+
+    <style>
+        :root {
+            --oscuro: #10243d;
+            --azul: #183b65;
+            --azul-claro: #2563a6;
+            --fondo: #f1f5f9;
+            --texto: #1e293b;
+            --gris: #64748b;
+            --borde: #e2e8f0;
+            --blanco: #ffffff;
+            --verde: #15803d;
+            --rojo: #dc2626;
+            --naranja: #d97706;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--fondo);
+            color: var(--texto);
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 255px;
+            height: 100vh;
+            background: var(--oscuro);
+            color: white;
+            overflow-y: auto;
+            z-index: 1000;
+            padding-bottom: 25px;
+        }
+
+        .logo {
+            padding: 25px 20px;
+            font-size: 22px;
+            font-weight: bold;
+            border-bottom: 1px solid #ffffff20;
+        }
+
+        .logo span {
+            margin-right: 8px;
+        }
+
+        .grupo-menu {
+            padding: 20px 12px 5px;
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #dbeafe;
+            text-decoration: none;
+            padding: 12px 18px;
+            margin: 3px 10px;
+            border-radius: 7px;
+            font-size: 14px;
+            transition: .2s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.activo {
+            background: var(--azul-claro);
+            color: white;
+        }
+
+        .principal {
+            margin-left: 255px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 75px;
+            background: white;
+            border-bottom: 1px solid var(--borde);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 35px;
+        }
+
+        .topbar h2 {
+            margin: 0;
+            font-size: 19px;
+            color: var(--oscuro);
+        }
+
+        .usuario {
+            color: var(--gris);
+            font-size: 14px;
+        }
+
+        .contenido {
+            max-width: 1600px;
+            margin: auto;
+            padding: 30px 35px;
+        }
+
+        .breadcrumb {
+            color: var(--gris);
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .encabezado-pagina {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .encabezado-pagina h1 {
+            color: var(--oscuro);
+            font-size: 27px;
+            margin: 0 0 8px;
+        }
+
+        .encabezado-pagina p {
+            margin: 0;
+            color: var(--gris);
+            font-size: 14px;
+        }
+
+        .tarjeta {
+            background: white;
+            border: 1px solid var(--borde);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px #00000008;
+        }
+
+        .titulo-seccion {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .titulo-seccion h2 {
+            margin: 0;
+            color: var(--oscuro);
+            font-size: 19px;
+        }
+
+        .formulario {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .campo {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: bold;
+            color: #334155;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+            color: var(--texto);
+            background: white;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--azul-claro);
+            box-shadow: 0 0 0 3px #2563a61a;
+        }
+
+        .acciones-formulario {
+            grid-column: 1 / -1;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 5px;
+        }
+
+        button {
+            border: none;
+            border-radius: 7px;
+            padding: 11px 17px;
+            background: var(--azul-claro);
+            color: white;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        button:hover {
+            filter: brightness(.9);
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .btn-cancelar {
+            background: #64748b;
+        }
+
+        .btn-actualizar {
+            background: var(--azul);
+        }
+
+        .btn-editar {
+            background: var(--naranja);
+            padding: 8px 11px;
+            margin: 2px;
+        }
+
+        .btn-eliminar {
+            background: var(--rojo);
+            padding: 8px 11px;
+            margin: 2px;
+        }
+
+        .tabla-contenedor {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1050px;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: var(--oscuro);
+            color: white;
+        }
+
+        th {
+            padding: 14px 12px;
+            text-align: left;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 13px 12px;
+            border-bottom: 1px solid var(--borde);
+            font-size: 13px;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .sin-registros {
+            text-align: center;
+            padding: 25px;
+            color: var(--gris);
+        }
+
+        #mensaje {
+            display: none;
+            padding: 12px 15px;
+            border-radius: 7px;
+            margin: 20px 0 0;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        #mensaje.exito {
+            display: block;
+            color: var(--verde);
+            background: #dcfce7;
+        }
+
+        #mensaje.error {
+            display: block;
+            color: var(--rojo);
+            background: #fee2e2;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 9px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .pie {
+            text-align: center;
+            padding: 20px;
+            color: var(--gris);
+            font-size: 12px;
+        }
+
+        .menu-movil {
+            display: none;
+            background: var(--oscuro);
+            color: white;
+            border: none;
+            padding: 9px 12px;
+            border-radius: 6px;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: .25s;
+            }
+
+            .sidebar.abierto {
+                transform: translateX(0);
+            }
+
+            .principal {
+                margin-left: 0;
+            }
+
+            .menu-movil {
+                display: inline-block;
+            }
+
+            .topbar {
+                padding: 0 18px;
+            }
+
+            .contenido {
+                padding: 25px 18px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .formulario {
+                grid-template-columns: 1fr;
+            }
+
+            .acciones-formulario {
+                grid-column: 1;
+            }
+
+            .tarjeta {
+                padding: 18px;
+            }
+
+            .encabezado-pagina h1 {
+                font-size: 23px;
+            }
+
+            .usuario {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar" id="sidebar">
+    <div class="logo"><span>✈️</span> AeroGestión</div>
+
+    <div class="grupo-menu">MENÚ PRINCIPAL</div>
+    <a href="index.html">🏠 Panel principal</a>
+    <a href="aeropuertos.html">🌎 Aeropuertos</a>
+    <a href="aerolineas.html">✈️ Aerolíneas</a>
+    <a href="terminales.html">🏢 Terminales</a>
+    <a href="puertas.html">🚪 Puertas</a>
+    <a href="aeronaves.html">🛩️ Aeronaves</a>
+    <a href="vuelos.html">🛫 Vuelos</a>
+    <a href="vuelo_puertas.html">🔗 Vuelo - Puertas</a>
+
+    <div class="grupo-menu">GESTIÓN DE PASAJEROS</div>
+    <a href="pasajeros.html">👥 Pasajeros</a>
+    <a href="reservaciones.html">📅 Reservaciones</a>
+    <a href="boletos.html" class="activo">🎫 Boletos</a>
+    <a href="equipajes.html">🧳 Equipajes</a>
+    <a href="pagos.html">💳 Pagos</a>
+
+    <div class="grupo-menu">GESTIÓN DE PERSONAL</div>
+    <a href="empleados.html">👨‍💼 Empleados</a>
+    <a href="empleado_vuelo.html">👥 Empleado - Vuelo</a>
+    <a href="especialidades.html">📋 Especialidades</a>
+    <a href="empleado_especialidad.html">🔗 Empleado - Especialidad</a>
+</aside>
+
+<div class="principal">
+
+    <header class="topbar">
+        <div style="display:flex;align-items:center;gap:15px;">
+            <button class="menu-movil" onclick="toggleMenu()">☰</button>
+            <h2>Administración del sistema</h2>
+        </div>
+        <div class="usuario">✈️ Sistema Aeroportuario</div>
+    </header>
+
+    <main class="contenido">
+
+        <div class="breadcrumb">Panel principal / Gestión de pasajeros / Boletos</div>
+
+        <div class="encabezado-pagina">
+            <div>
+                <h1>🎫 Administración de Boletos</h1>
+                <p>Registra, consulta y administra los boletos de los pasajeros.</p>
+            </div>
+        </div>
+
+        <section class="tarjeta">
+
+            <div class="titulo-seccion">
+                <h2 id="tituloFormulario">Registrar nuevo boleto</h2>
+            </div>
+
+            <form id="formularioBoleto">
+
+                <div class="formulario">
+
+                    <div class="campo">
+                        <label for="id_reservacion">Reservación</label>
+                        <select id="id_reservacion" required>
+                            <option value="">Cargando reservaciones...</option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
+                        <label for="id_vuelo">Vuelo</label>
+                        <select id="id_vuelo" required>
+                            <option value="">Cargando vuelos...</option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
+                        <label for="asiento">Asiento</label>
+                        <input
+                            type="text"
+                            id="asiento"
+                            placeholder="Ejemplo: 12A"
+                            maxlength="10"
+                            required
+                        >
+                    </div>
+
+                    <div class="campo">
+                        <label for="clase">Clase</label>
+                        <select id="clase" required>
+                            <option value="">Selecciona una clase</option>
+                            <option value="Economica">Económica</option>
+                            <option value="Ejecutiva">Ejecutiva</option>
+                            <option value="Primera">Primera clase</option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
+                        <label for="precio">Precio</label>
+                        <input
+                            type="number"
+                            id="precio"
+                            min="0.01"
+                            step="0.01"
+                            placeholder="Ejemplo: 2500"
+                            required
+                        >
+                    </div>
+
+                    <div class="acciones-formulario">
+                        <button type="submit" id="btnGuardar">
+                            Registrar boleto
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn-cancelar"
+                            id="btnCancelar"
+                            onclick="cancelarEdicion()"
+                            style="display:none"
+                        >
+                            Cancelar edición
+                        </button>
+                    </div>
+
+                </div>
+
+            </form>
+
+            <p id="mensaje"></p>
+
+        </section>
+
+        <section class="tarjeta">
+
+            <div class="titulo-seccion">
+                <h2>Lista de boletos registrados</h2>
+
+                <button class="btn-actualizar" onclick="cargarBoletos()">
+                    ↻ Actualizar información
+                </button>
+            </div>
+
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID Boleto</th>
+                            <th>ID Reservación</th>
+                            <th>Pasajero</th>
+                            <th>ID Vuelo</th>
+                            <th>Código de vuelo</th>
+                            <th>Asiento</th>
+                            <th>Clase</th>
+                            <th>Precio</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tablaBoletos">
+                        <tr>
+                            <td colspan="9" class="sin-registros">
+                                Cargando boletos...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <footer class="pie">
+            AeroGestión © 2026 | Sistema de Administración Aeroportuaria
+        </footer>
+
+    </main>
+</div>
+
+<script>
+    let boletoEditando = null;
+
+    const formulario = document.getElementById('formularioBoleto');
+    const mensaje = document.getElementById('mensaje');
+
+    // MENÚ MÓVIL
+    function toggleMenu() {
+        document.getElementById('sidebar').classList.toggle('abierto');
+    }
+
+    // MOSTRAR MENSAJES
+    function mostrarMensaje(texto, error = false) {
+        mensaje.textContent = texto;
+        mensaje.className = error ? 'error' : 'exito';
+    }
+
+    // CARGAR RESERVACIONES
+    async function cargarReservaciones() {
+        const select = document.getElementById('id_reservacion');
+
+        try {
+            const respuesta = await fetch('/api/reservaciones');
+
+            if (!respuesta.ok) {
+                throw new Error('No se pudieron cargar las reservaciones');
+            }
+
+            const reservaciones = await respuesta.json();
+
+            select.innerHTML =
+                '<option value="">Selecciona una reservación</option>';
+
+            reservaciones.forEach(r => {
+                const opcion = document.createElement('option');
+
+                opcion.value = r.id_reservacion;
+                opcion.textContent =
+                    `Reservación ${r.id_reservacion} - ${r.pasajero}`;
+
+                select.appendChild(opcion);
+            });
+
+        } catch (error) {
+            select.innerHTML =
+                '<option value="">Error al cargar reservaciones</option>';
+
+            mostrarMensaje(error.message, true);
+        }
+    }
+
+    // CARGAR VUELOS
+    async function cargarVuelos() {
+        const select = document.getElementById('id_vuelo');
+
+        try {
+            const respuesta = await fetch('/api/vuelos');
+
+            if (!respuesta.ok) {
+                throw new Error('No se pudieron cargar los vuelos');
+            }
+
+            const vuelos = await respuesta.json();
+
+            select.innerHTML =
+                '<option value="">Selecciona un vuelo</option>';
+
+            vuelos.forEach(v => {
+                const opcion = document.createElement('option');
+
+                opcion.value = v.id_vuelo;
+                opcion.textContent =
+                    `${v.codigo_vuelo} - ${v.aeropuerto_origen} a ${v.aeropuerto_destino}`;
+
+                select.appendChild(opcion);
+            });
+
+        } catch (error) {
+            select.innerHTML =
+                '<option value="">Error al cargar vuelos</option>';
+
+            mostrarMensaje(error.message, true);
+        }
+    }
+
+    // CONSULTAR BOLETOS
+    async function cargarBoletos() {
+        const tabla = document.getElementById('tablaBoletos');
+
+        tabla.innerHTML = `
+            <tr>
+                <td colspan="9" class="sin-registros">
+                    Cargando boletos...
+                </td>
+            </tr>
+        `;
+
+        try {
+            const respuesta = await fetch('/api/boletos');
+
+            if (!respuesta.ok) {
+                throw new Error('No se pudieron consultar los boletos');
+            }
+
+            const boletos = await respuesta.json();
+
+            tabla.innerHTML = '';
+
+            if (boletos.length === 0) {
+                tabla.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="sin-registros">
+                            No hay boletos registrados.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            boletos.forEach(boleto => {
+                const fila = document.createElement('tr');
+
+                const datos = [
+                    boleto.id_boleto,
+                    boleto.id_reservacion,
+                    boleto.pasajero,
+                    boleto.id_vuelo,
+                    boleto.codigo_vuelo,
+                    boleto.asiento,
+                    boleto.clase
+                ];
+
+                datos.forEach(dato => {
+                    const celda = document.createElement('td');
+                    celda.textContent = dato ?? '';
+                    fila.appendChild(celda);
+                });
+
+                const celdaPrecio = document.createElement('td');
+                celdaPrecio.textContent =
+                    '$' + Number(boleto.precio).toFixed(2);
+                fila.appendChild(celdaPrecio);
+
+                const acciones = document.createElement('td');
+
+                const btnEditar = document.createElement('button');
+                btnEditar.textContent = 'Editar';
+                btnEditar.className = 'btn-editar';
+                btnEditar.type = 'button';
+                btnEditar.onclick = () => editarBoleto(boleto.id_boleto);
+
+                const btnEliminar = document.createElement('button');
+                btnEliminar.textContent = 'Eliminar';
+                btnEliminar.className = 'btn-eliminar';
+                btnEliminar.type = 'button';
+                btnEliminar.onclick = () => eliminarBoleto(boleto.id_boleto);
+
+                acciones.appendChild(btnEditar);
+                acciones.appendChild(btnEliminar);
+                fila.appendChild(acciones);
+
+                tabla.appendChild(fila);
+            });
+
+        } catch (error) {
+            tabla.innerHTML = `
+                <tr>
+                    <td colspan="9" class="sin-registros">
+                        Error al cargar los boletos.
+                    </td>
+                </tr>
+            `;
+
+            mostrarMensaje(error.message, true);
+        }
+    }
+
+    // REGISTRAR O ACTUALIZAR BOLETO
+    formulario.addEventListener('submit', async function(evento) {
+        evento.preventDefault();
+
+        const datos = {
+            id_reservacion: document.getElementById('id_reservacion').value,
+            id_vuelo: document.getElementById('id_vuelo').value,
+            asiento: document.getElementById('asiento').value.trim().toUpperCase(),
+            clase: document.getElementById('clase').value,
+            precio: document.getElementById('precio').value
+        };
+
+        if (
+            !datos.id_reservacion ||
+            !datos.id_vuelo ||
+            !datos.asiento ||
+            !datos.clase ||
+            Number(datos.precio) <= 0
+        ) {
+            mostrarMensaje('Completa todos los campos correctamente.', true);
+            return;
+        }
+
+        const editando = boletoEditando !== null;
+
+        const url = editando
+            ? `/api/boletos/${boletoEditando}`
+            : '/api/boletos';
+
+        try {
+            const respuesta = await fetch(url, {
+                method: editando ? 'PUT' : 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(datos)
+            });
+
+            const resultado = await respuesta.json();
+
+            if (!respuesta.ok) {
+                throw new Error(
+                    resultado.mensaje || 'No se pudo guardar el boleto'
+                );
+            }
+
+            mostrarMensaje(
+                resultado.mensaje || 'Operación realizada correctamente.'
+            );
+
+            cancelarEdicion();
+            await cargarBoletos();
+
+        } catch (error) {
+            mostrarMensaje(error.message, true);
+        }
+    });
+
+    // EDITAR BOLETO
+    async function editarBoleto(id) {
+        try {
+            const respuesta = await fetch(`/api/boletos/${id}`);
+
+            const boleto = await respuesta.json();
+
+            if (!respuesta.ok) {
+                throw new Error(
+                    boleto.mensaje || 'No se pudo consultar el boleto'
+                );
+            }
+
+            boletoEditando = id;
+
+            document.getElementById('id_reservacion').value =
+                boleto.id_reservacion;
+
+            document.getElementById('id_vuelo').value =
+                boleto.id_vuelo;
+
+            document.getElementById('asiento').value =
+                boleto.asiento;
+
+            document.getElementById('clase').value =
+                boleto.clase;
+
+            document.getElementById('precio').value =
+                boleto.precio;
+
+            document.getElementById('tituloFormulario').textContent =
+                'Editar boleto #' + id;
+
+            document.getElementById('btnGuardar').textContent =
+                'Guardar cambios';
+
+            document.getElementById('btnCancelar').style.display =
+                'inline-block';
+
+            mostrarMensaje(`Editando boleto número ${id}.`);
+
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+
+        } catch (error) {
+            mostrarMensaje(error.message, true);
+        }
+    }
+
+    // CANCELAR EDICIÓN
+    function cancelarEdicion() {
+        boletoEditando = null;
+        formulario.reset();
+
+        document.getElementById('tituloFormulario').textContent =
+            'Registrar nuevo boleto';
+
+        document.getElementById('btnGuardar').textContent =
+            'Registrar boleto';
+
+        document.getElementById('btnCancelar').style.display =
+            'none';
+    }
+
+    // ELIMINAR BOLETO
+    async function eliminarBoleto(id) {
+        const confirmar = confirm(
+            `¿Estás seguro de eliminar el boleto número ${id}?`
+        );
+
+        if (!confirmar) {
+            return;
+        }
+
+        try {
+            const respuesta = await fetch(`/api/boletos/${id}`, {
+                method: 'DELETE'
+            });
+
+            const resultado = await respuesta.json();
+
+            if (!respuesta.ok) {
+                throw new Error(
+                    resultado.mensaje || 'No se pudo eliminar el boleto'
+                );
+            }
+
+            mostrarMensaje(
+                resultado.mensaje || 'Boleto eliminado correctamente.'
+            );
+
+            if (boletoEditando === id) {
+                cancelarEdicion();
+            }
+
+            await cargarBoletos();
+
+        } catch (error) {
+            mostrarMensaje(error.message, true);
+        }
+    }
+
+    // INICIAR PÁGINA
+    async function iniciarPagina() {
+        await Promise.all([
+            cargarReservaciones(),
+            cargarVuelos()
+        ]);
+
+        await cargarBoletos();
+    }
+
+    iniciarPagina();
+</script>
+
+</body>
+</html>

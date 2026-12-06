@@ -1,0 +1,788 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroGestión | Aerolíneas</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        :root {
+            --oscuro: #10243d;
+            --azul: #183b65;
+            --azul-claro: #2563a6;
+            --fondo: #f1f5f9;
+            --texto: #1e293b;
+            --gris: #64748b;
+        }
+
+        body {
+            background: var(--fondo);
+            color: var(--texto);
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 255px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: var(--oscuro);
+            color: white;
+            padding: 25px 16px;
+            overflow-y: auto;
+            z-index: 100;
+            transition: transform .3s;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 5px 10px 25px;
+            border-bottom: 1px solid #ffffff20;
+        }
+
+        .logo-icono {
+            font-size: 32px;
+        }
+
+        .logo h2 {
+            font-size: 21px;
+        }
+
+        .logo small {
+            display: block;
+            color: #a9bdd4;
+            font-size: 10px;
+            margin-top: 4px;
+        }
+
+        .menu-titulo {
+            color: #91a9c4;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin: 25px 10px 12px;
+        }
+
+        .menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #d6e1ee;
+            text-decoration: none;
+            padding: 12px;
+            margin-bottom: 5px;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: .2s;
+        }
+
+        .menu a:hover,
+        .menu a.activo {
+            background: #ffffff18;
+            color: white;
+        }
+
+        .menu a.activo {
+            border-left: 3px solid #60a5fa;
+        }
+
+        .menu-icono {
+            width: 22px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        .contenido {
+            margin-left: 255px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 75px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 35px;
+            box-shadow: 0 2px 8px #00000008;
+        }
+
+        .topbar h3 {
+            color: var(--oscuro);
+            font-size: 19px;
+        }
+
+        .usuario {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--gris);
+            font-size: 13px;
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+        }
+
+        .menu-movil {
+            display: none;
+            background: var(--azul);
+            color: white;
+            border: none;
+            padding: 9px 13px;
+            border-radius: 6px;
+            font-size: 19px;
+            cursor: pointer;
+        }
+
+        main {
+            max-width: 1600px;
+            margin: auto;
+            padding: 32px 35px;
+        }
+
+        .encabezado-pagina {
+            margin-bottom: 25px;
+        }
+
+        .encabezado-pagina h1 {
+            color: var(--oscuro);
+            font-size: 26px;
+            margin-bottom: 7px;
+        }
+
+        .encabezado-pagina p {
+            color: var(--gris);
+            font-size: 14px;
+        }
+
+        .ruta {
+            color: var(--gris);
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+
+        .contenedor {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #e5eaf1;
+            box-shadow: 0 3px 12px #00000008;
+            margin-bottom: 24px;
+        }
+
+        .titulo-seccion {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .titulo-seccion h2 {
+            color: var(--oscuro);
+            font-size: 19px;
+        }
+
+        .titulo-icono {
+            width: 40px;
+            height: 40px;
+            border-radius: 9px;
+            background: #eaf2fc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+        }
+
+        .formulario {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 18px;
+        }
+
+        .campo label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 8px;
+        }
+
+        .campo input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            outline: none;
+            font-size: 14px;
+            background: white;
+        }
+
+        .campo input:focus {
+            border-color: var(--azul-claro);
+            box-shadow: 0 0 0 3px #2563a61a;
+        }
+
+        .acciones-formulario {
+            margin-top: 22px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        button {
+            padding: 11px 17px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            color: white;
+            font-weight: 600;
+            font-size: 13px;
+            transition: .2s;
+        }
+
+        button:hover {
+            filter: brightness(.92);
+        }
+
+        .guardar {
+            background: #166534;
+        }
+
+        .cancelar {
+            background: #64748b;
+        }
+
+        .editar {
+            background: #2563eb;
+            margin: 3px;
+        }
+
+        .eliminar {
+            background: #dc2626;
+            margin: 3px;
+        }
+
+        .estadistica {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #f0f6ff;
+            border: 1px solid #dbeafe;
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+        }
+
+        .estadistica-icono {
+            font-size: 27px;
+        }
+
+        .estadistica strong {
+            display: block;
+            color: var(--azul);
+            font-size: 23px;
+        }
+
+        .estadistica span {
+            color: var(--gris);
+            font-size: 12px;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        th {
+            background: var(--azul);
+            color: white;
+            padding: 14px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 13px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        #mensaje {
+            margin-top: 17px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: var(--gris);
+            font-size: 12px;
+        }
+
+        @media(max-width: 900px) {
+            .sidebar {
+                width: 230px;
+                transform: translateX(-100%);
+            }
+
+            .sidebar.abierto {
+                transform: translateX(0);
+            }
+
+            .contenido {
+                margin-left: 0;
+            }
+
+            .menu-movil {
+                display: block;
+            }
+
+            .topbar {
+                padding: 0 20px;
+            }
+
+            main {
+                padding: 25px 20px;
+            }
+        }
+
+        @media(max-width: 550px) {
+            .usuario span {
+                display: none;
+            }
+
+            .contenedor {
+                padding: 18px;
+            }
+
+            .encabezado-pagina h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar" id="sidebar">
+
+    <div class="logo">
+        <div class="logo-icono">✈️</div>
+        <div>
+            <h2>AeroGestión</h2>
+            <small>SISTEMA AEROPORTUARIO</small>
+        </div>
+    </div>
+
+    <p class="menu-titulo">MENÚ PRINCIPAL</p>
+
+    <nav class="menu">
+        <a href="/"><span class="menu-icono">▦</span>Panel principal</a>
+        <a href="/aeropuertos.html"><span class="menu-icono">🌐</span>Aeropuertos</a>
+        <a href="/aerolineas.html" class="activo"><span class="menu-icono">🏢</span>Aerolíneas</a>
+        <a href="/terminales.html"><span class="menu-icono">🏬</span>Terminales</a>
+        <a href="/puertas.html"><span class="menu-icono">🚪</span>Puertas</a>
+        <a href="/aeronaves.html"><span class="menu-icono">✈️</span>Aeronaves</a>
+        <a href="/vuelos.html"><span class="menu-icono">🛫</span>Vuelos</a>
+        <a href="/vuelo_puertas.html"><span class="menu-icono">🔗</span>Asignación de puertas</a>
+    </nav>
+
+    <p class="menu-titulo">GESTIÓN DE PASAJEROS</p>
+
+    <nav class="menu">
+        <a href="/pasajeros.html"><span class="menu-icono">👥</span>Pasajeros</a>
+        <a href="/reservaciones.html"><span class="menu-icono">📅</span>Reservaciones</a>
+        <a href="/boletos.html"><span class="menu-icono">🎫</span>Boletos</a>
+        <a href="/equipajes.html"><span class="menu-icono">🧳</span>Equipajes</a>
+        <a href="/pagos.html"><span class="menu-icono">💳</span>Pagos</a>
+    </nav>
+
+    <p class="menu-titulo">GESTIÓN DE PERSONAL</p>
+
+    <nav class="menu">
+        <a href="/empleados.html"><span class="menu-icono">👨‍✈️</span>Empleados</a>
+        <a href="/empleado_vuelo.html"><span class="menu-icono">📋</span>Asignación de empleados</a>
+        <a href="/especialidades.html"><span class="menu-icono">🎓</span>Especialidades</a>
+        <a href="/empleado_especialidad.html"><span class="menu-icono">📜</span>Certificaciones</a>
+    </nav>
+
+</aside>
+
+<div class="contenido">
+
+    <header class="topbar">
+        <div style="display:flex;align-items:center;gap:15px">
+            <button class="menu-movil" onclick="alternarMenu()">☰</button>
+            <h3>Administración de Aerolíneas</h3>
+        </div>
+
+        <div class="usuario">
+            <div class="avatar">👤</div>
+            <span>Administración Aeroportuaria</span>
+        </div>
+    </header>
+
+    <main>
+
+        <div class="encabezado-pagina">
+            <div class="ruta">Panel principal / Aerolíneas</div>
+            <h1>🏢 Gestión de Aerolíneas</h1>
+            <p>Registra, consulta, actualiza y administra las aerolíneas del sistema.</p>
+        </div>
+
+        <section class="contenedor">
+
+            <div class="titulo-seccion">
+                <div class="titulo-icono">➕</div>
+                <h2 id="tituloFormulario">Registrar nueva aerolínea</h2>
+            </div>
+
+            <form id="formularioAerolinea">
+
+                <div class="formulario">
+
+                    <div class="campo">
+                        <label for="nombre">Nombre de aerolínea</label>
+                        <input type="text" id="nombre" maxlength="100" required>
+                    </div>
+
+                    <div class="campo">
+                        <label for="codigo_iata">Código IATA (2 caracteres)</label>
+                        <input type="text" id="codigo_iata"
+                            maxlength="2" minlength="2"
+                            pattern="[A-Za-z]{2}"
+                            style="text-transform:uppercase"
+                            required>
+                    </div>
+
+                    <div class="campo">
+                        <label for="pais">País</label>
+                        <input type="text" id="pais" maxlength="60" required>
+                    </div>
+
+                    <div class="campo">
+                        <label for="telefono">Teléfono</label>
+                        <input type="text" id="telefono" maxlength="20">
+                    </div>
+
+                </div>
+
+                <div class="acciones-formulario">
+                    <button type="submit" class="guardar" id="botonGuardar">
+                        Registrar aerolínea
+                    </button>
+
+                    <button type="button" class="cancelar"
+                        id="botonCancelar"
+                        onclick="cancelarEdicion()"
+                        style="display:none">
+                        Cancelar edición
+                    </button>
+                </div>
+
+            </form>
+
+            <div id="mensaje"></div>
+
+        </section>
+
+        <section class="contenedor">
+
+            <div class="titulo-seccion">
+                <div class="titulo-icono">📋</div>
+                <h2>Aerolíneas registradas</h2>
+            </div>
+
+            <div class="estadistica">
+                <div class="estadistica-icono">🏢</div>
+                <div>
+                    <strong id="total">0</strong>
+                    <span>Total de aerolíneas registradas</span>
+                </div>
+            </div>
+
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Código IATA</th>
+                            <th>País</th>
+                            <th>Teléfono</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tablaAerolineas">
+                        <tr>
+                            <td colspan="6">Cargando aerolíneas...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        AeroGestión | Sistema de Administración Aeroportuaria | 2026
+    </footer>
+
+</div>
+
+<script>
+    const API = '/api/aerolineas';
+
+    let idEdicion = null;
+    let aerolineasActuales = [];
+
+    const formulario = document.getElementById('formularioAerolinea');
+    const tabla = document.getElementById('tablaAerolineas');
+    const mensaje = document.getElementById('mensaje');
+
+    function mostrarMensaje(texto, color = 'green') {
+        mensaje.textContent = texto;
+        mensaje.style.color = color;
+    }
+
+    function limpiarFormulario() {
+        formulario.reset();
+        idEdicion = null;
+
+        document.getElementById('tituloFormulario').textContent =
+            'Registrar nueva aerolínea';
+
+        document.getElementById('botonGuardar').textContent =
+            'Registrar aerolínea';
+
+        document.getElementById('botonCancelar').style.display =
+            'none';
+    }
+
+    async function cargarAerolineas() {
+        try {
+            const respuesta = await fetch(API);
+
+            if (!respuesta.ok) {
+                throw new Error('No se pudieron consultar las aerolíneas');
+            }
+
+            aerolineasActuales = await respuesta.json();
+
+            document.getElementById('total').textContent =
+                aerolineasActuales.length;
+
+            tabla.innerHTML = '';
+
+            if (aerolineasActuales.length === 0) {
+                tabla.innerHTML = `
+                    <tr>
+                        <td colspan="6">No hay aerolíneas registradas</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            aerolineasActuales.forEach(a => {
+                const fila = document.createElement('tr');
+
+                const valores = [
+                    a.id_aerolinea,
+                    a.nombre,
+                    a.codigo_iata,
+                    a.pais,
+                    a.telefono || 'No registrado'
+                ];
+
+                valores.forEach(valor => {
+                    const celda = document.createElement('td');
+                    celda.textContent = valor ?? '';
+                    fila.appendChild(celda);
+                });
+
+                const acciones = document.createElement('td');
+
+                const botonEditar = document.createElement('button');
+                botonEditar.textContent = 'Editar';
+                botonEditar.className = 'editar';
+                botonEditar.onclick = () => editarAerolinea(a.id_aerolinea);
+
+                const botonEliminar = document.createElement('button');
+                botonEliminar.textContent = 'Eliminar';
+                botonEliminar.className = 'eliminar';
+                botonEliminar.onclick = () => eliminarAerolinea(a.id_aerolinea);
+
+                acciones.appendChild(botonEditar);
+                acciones.appendChild(botonEliminar);
+
+                fila.appendChild(acciones);
+                tabla.appendChild(fila);
+            });
+
+        } catch (error) {
+            tabla.innerHTML = `
+                <tr>
+                    <td colspan="6">Error al cargar aerolíneas</td>
+                </tr>
+            `;
+            mostrarMensaje(error.message, 'red');
+        }
+    }
+
+    formulario.addEventListener('submit', async (evento) => {
+        evento.preventDefault();
+
+        const datos = {
+            nombre: document.getElementById('nombre').value.trim(),
+            codigo_iata: document.getElementById('codigo_iata').value.trim().toUpperCase(),
+            pais: document.getElementById('pais').value.trim(),
+            telefono: document.getElementById('telefono').value.trim()
+        };
+
+        if (!/^[A-Z]{2}$/.test(datos.codigo_iata)) {
+            mostrarMensaje('El código IATA debe tener exactamente 2 letras.', 'red');
+            return;
+        }
+
+        const url = idEdicion
+            ? `${API}/${idEdicion}`
+            : API;
+
+        const metodo = idEdicion ? 'PUT' : 'POST';
+
+        try {
+            const respuesta = await fetch(url, {
+                method: metodo,
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(datos)
+            });
+
+            const resultado = await respuesta.json();
+
+            if (!respuesta.ok) {
+                throw new Error(resultado.mensaje || 'Error al guardar');
+            }
+
+            mostrarMensaje(resultado.mensaje || 'Operación realizada correctamente.', 'green');
+
+            limpiarFormulario();
+            await cargarAerolineas();
+
+        } catch (error) {
+            mostrarMensaje(error.message, 'red');
+        }
+    });
+
+    async function editarAerolinea(id) {
+        try {
+            const respuesta = await fetch(`${API}/${id}`);
+            const aerolinea = await respuesta.json();
+
+            if (!respuesta.ok) {
+                throw new Error(aerolinea.mensaje || 'No se pudo consultar');
+            }
+
+            idEdicion = id;
+
+            document.getElementById('nombre').value = aerolinea.nombre;
+            document.getElementById('codigo_iata').value = aerolinea.codigo_iata;
+            document.getElementById('pais').value = aerolinea.pais;
+            document.getElementById('telefono').value = aerolinea.telefono || '';
+
+            document.getElementById('tituloFormulario').textContent =
+                'Editar aerolínea';
+
+            document.getElementById('botonGuardar').textContent =
+                'Guardar cambios';
+
+            document.getElementById('botonCancelar').style.display =
+                'inline-block';
+
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+
+            mostrarMensaje('Editando aerolínea ID: ' + id, '#2563a6');
+
+        } catch (error) {
+            mostrarMensaje(error.message, 'red');
+        }
+    }
+
+    function cancelarEdicion() {
+        limpiarFormulario();
+        mostrarMensaje('Edición cancelada', '#64748b');
+    }
+
+    async function eliminarAerolinea(id) {
+        const confirmar = confirm(
+            '¿Estás seguro de eliminar esta aerolínea?'
+        );
+
+        if (!confirmar) return;
+
+        try {
+            const respuesta = await fetch(`${API}/${id}`, {
+                method: 'DELETE'
+            });
+
+            const resultado = await respuesta.json();
+
+            if (!respuesta.ok) {
+                throw new Error(resultado.mensaje || 'Error al eliminar');
+            }
+
+            mostrarMensaje(resultado.mensaje || 'Aerolínea eliminada correctamente.', 'green');
+            await cargarAerolineas();
+
+        } catch (error) {
+            mostrarMensaje(error.message, 'red');
+        }
+    }
+
+    function alternarMenu() {
+        document.getElementById('sidebar').classList.toggle('abierto');
+    }
+
+    cargarAerolineas();
+</script>
+
+</body>
+</html>

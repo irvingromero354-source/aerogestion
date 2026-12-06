@@ -1,0 +1,840 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administración de Empleados | AeroGestión</title>
+
+    <style>
+        :root {
+            --oscuro: #10243d;
+            --azul: #183b65;
+            --azul-claro: #2563a6;
+            --fondo: #f1f5f9;
+            --texto: #1e293b;
+            --gris: #64748b;
+            --borde: #e2e8f0;
+            --verde: #15803d;
+            --rojo: #dc2626;
+            --amarillo: #b7791f;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--fondo);
+            color: var(--texto);
+        }
+
+        .sidebar {
+            width: 255px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: var(--oscuro);
+            color: white;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: transform .3s ease;
+        }
+
+        .logo {
+            padding: 25px 20px;
+            font-size: 23px;
+            font-weight: bold;
+            border-bottom: 1px solid rgba(255,255,255,.12);
+        }
+
+        .logo span {
+            color: #60a5fa;
+        }
+
+        .menu-titulo {
+            padding: 22px 20px 8px;
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 12px 20px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 14px;
+            border-left: 4px solid transparent;
+            transition: .2s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.activo {
+            background: rgba(255,255,255,.10);
+            color: white;
+            border-left-color: #60a5fa;
+        }
+
+        .contenido {
+            margin-left: 255px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 75px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 35px;
+            border-bottom: 1px solid var(--borde);
+        }
+
+        .topbar h2 {
+            font-size: 18px;
+            margin: 0;
+            color: var(--oscuro);
+        }
+
+        .usuario {
+            color: var(--gris);
+            font-size: 14px;
+        }
+
+        .menu-movil {
+            display: none;
+            background: var(--azul);
+            padding: 9px 13px;
+        }
+
+        main {
+            max-width: 1600px;
+            margin: auto;
+            padding: 30px 35px;
+        }
+
+        .encabezado-pagina {
+            margin-bottom: 25px;
+        }
+
+        .breadcrumb {
+            color: var(--gris);
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .encabezado-pagina h1 {
+            margin: 0 0 8px;
+            color: var(--oscuro);
+            font-size: 27px;
+        }
+
+        .encabezado-pagina p {
+            margin: 0;
+            color: var(--gris);
+            font-size: 14px;
+        }
+
+        .contenedor {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            border: 1px solid var(--borde);
+            box-shadow: 0 3px 12px rgba(15,23,42,.04);
+        }
+
+        .encabezado-seccion {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .encabezado-seccion h2 {
+            margin: 0;
+            color: var(--oscuro);
+            font-size: 19px;
+        }
+
+        .formulario {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(220px, 1fr));
+            gap: 19px;
+        }
+
+        .campo {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .campo label {
+            font-size: 13px;
+            font-weight: bold;
+            color: #334155;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+            color: var(--texto);
+            background: white;
+            transition: .2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--azul-claro);
+            box-shadow: 0 0 0 3px rgba(37,99,166,.12);
+        }
+
+        .botones {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 22px;
+        }
+
+        button {
+            border: none;
+            border-radius: 7px;
+            padding: 11px 17px;
+            background: var(--azul-claro);
+            color: white;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        button:hover {
+            filter: brightness(.88);
+            transform: translateY(-1px);
+        }
+
+        .btn-cancelar {
+            background: #64748b;
+        }
+
+        .btn-eliminar {
+            background: var(--rojo);
+            padding: 8px 12px;
+        }
+
+        .btn-editar {
+            background: var(--amarillo);
+            padding: 8px 12px;
+        }
+
+        .btn-actualizar {
+            background: var(--azul);
+        }
+
+        .tabla-contenedor {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1050px;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: var(--oscuro);
+            color: white;
+            padding: 14px 13px;
+            text-align: left;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 13px;
+            border-bottom: 1px solid var(--borde);
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        td.acciones {
+            white-space: nowrap;
+        }
+
+        td.acciones button {
+            margin: 2px;
+        }
+
+        #mensaje {
+            margin: 18px 0 0;
+            font-size: 13px;
+            font-weight: bold;
+            min-height: 18px;
+        }
+
+        .sin-registros {
+            text-align: center;
+            padding: 25px;
+            color: var(--gris);
+        }
+
+        .exito {
+            color: var(--verde);
+        }
+
+        .error {
+            color: var(--rojo);
+        }
+
+        footer {
+            padding: 20px;
+            text-align: center;
+            color: var(--gris);
+            font-size: 12px;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.abierto {
+                transform: translateX(0);
+            }
+
+            .contenido {
+                margin-left: 0;
+            }
+
+            .menu-movil {
+                display: inline-block;
+            }
+
+            .topbar {
+                padding: 0 18px;
+            }
+
+            main {
+                padding: 25px 18px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .formulario {
+                grid-template-columns: 1fr;
+            }
+
+            .contenedor {
+                padding: 18px;
+            }
+
+            .encabezado-pagina h1 {
+                font-size: 23px;
+            }
+
+            .usuario {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="logo">✈️ Aero<span>Gestión</span></div>
+
+        <div class="menu-titulo">MENÚ PRINCIPAL</div>
+        <a href="index.html">🏠 Panel principal</a>
+        <a href="aeropuertos.html">🌎 Aeropuertos</a>
+        <a href="aerolineas.html">✈️ Aerolíneas</a>
+        <a href="terminales.html">🏢 Terminales</a>
+        <a href="puertas.html">🚪 Puertas</a>
+        <a href="aeronaves.html">🛩️ Aeronaves</a>
+        <a href="vuelos.html">🛫 Vuelos</a>
+        <a href="vuelo_puertas.html">🔗 Vuelo - Puertas</a>
+
+        <div class="menu-titulo">GESTIÓN DE PASAJEROS</div>
+        <a href="pasajeros.html">👥 Pasajeros</a>
+        <a href="reservaciones.html">📋 Reservaciones</a>
+        <a href="boletos.html">🎫 Boletos</a>
+        <a href="equipajes.html">🧳 Equipajes</a>
+        <a href="pagos.html">💳 Pagos</a>
+
+        <div class="menu-titulo">GESTIÓN DE PERSONAL</div>
+        <a href="empleados.html" class="activo">👨‍💼 Empleados</a>
+        <a href="empleado_vuelo.html">👥 Empleado - Vuelo</a>
+        <a href="especialidades.html">📚 Especialidades</a>
+        <a href="empleado_especialidad.html">🔗 Empleado - Especialidad</a>
+
+    </aside>
+
+    <div class="contenido">
+
+        <header class="topbar">
+
+            <div style="display:flex;align-items:center;gap:15px;">
+                <button class="menu-movil" onclick="alternarMenu()">☰</button>
+                <h2>Administración del sistema</h2>
+            </div>
+
+            <div class="usuario">✈️ Sistema Aeroportuario</div>
+
+        </header>
+
+        <main>
+
+            <div class="encabezado-pagina">
+                <div class="breadcrumb">Inicio / Gestión de personal / Empleados</div>
+                <h1>👨‍💼 Administración de empleados</h1>
+                <p>Registra, consulta, modifica y administra la información del personal aeroportuario.</p>
+            </div>
+
+            <section class="contenedor">
+
+                <div class="encabezado-seccion">
+                    <h2 id="tituloFormulario">Registrar nuevo empleado</h2>
+                </div>
+
+                <form id="formularioEmpleado">
+
+                    <div class="formulario">
+
+                        <div class="campo">
+                            <label for="nombres">Nombres</label>
+                            <input
+                                type="text"
+                                id="nombres"
+                                maxlength="80"
+                                placeholder="Ingresa los nombres"
+                                required
+                            >
+                        </div>
+
+                        <div class="campo">
+                            <label for="apellidos">Apellidos</label>
+                            <input
+                                type="text"
+                                id="apellidos"
+                                maxlength="100"
+                                placeholder="Ingresa los apellidos"
+                                required
+                            >
+                        </div>
+
+                        <div class="campo">
+                            <label for="puesto">Puesto</label>
+                            <input
+                                type="text"
+                                id="puesto"
+                                maxlength="60"
+                                placeholder="Ej. Supervisor"
+                                required
+                            >
+                        </div>
+
+                        <div class="campo">
+                            <label for="correo">Correo electrónico</label>
+                            <input
+                                type="email"
+                                id="correo"
+                                maxlength="120"
+                                placeholder="ejemplo@correo.com"
+                                required
+                            >
+                        </div>
+
+                        <div class="campo">
+                            <label for="fecha_contratacion">Fecha de contratación</label>
+                            <input
+                                type="date"
+                                id="fecha_contratacion"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="botones">
+
+                        <button type="submit" id="btnGuardar">
+                            💾 Registrar empleado
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn-cancelar"
+                            id="btnCancelar"
+                            style="display:none;"
+                        >
+                            Cancelar edición
+                        </button>
+
+                    </div>
+
+                </form>
+
+                <p id="mensaje"></p>
+
+            </section>
+
+            <section class="contenedor">
+
+                <div class="encabezado-seccion">
+
+                    <h2>Lista de empleados registrados</h2>
+
+                    <button
+                        type="button"
+                        class="btn-actualizar"
+                        onclick="cargarEmpleados()"
+                    >
+                        ↻ Actualizar información
+                    </button>
+
+                </div>
+
+                <div class="tabla-contenedor">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>ID Empleado</th>
+                                <th>Nombres</th>
+                                <th>Apellidos</th>
+                                <th>Puesto</th>
+                                <th>Correo electrónico</th>
+                                <th>Fecha de contratación</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tablaEmpleados">
+                            <tr>
+                                <td colspan="7" class="sin-registros">
+                                    Cargando empleados...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </main>
+
+        <footer>
+            © 2026 AeroGestión - Sistema de Administración Aeroportuaria
+        </footer>
+
+    </div>
+
+    <script>
+
+        let empleadoEditando = null;
+
+        const formulario = document.getElementById('formularioEmpleado');
+        const mensaje = document.getElementById('mensaje');
+        const tabla = document.getElementById('tablaEmpleados');
+
+        const campos = {
+            nombres: document.getElementById('nombres'),
+            apellidos: document.getElementById('apellidos'),
+            puesto: document.getElementById('puesto'),
+            correo: document.getElementById('correo'),
+            fecha: document.getElementById('fecha_contratacion')
+        };
+
+        function alternarMenu() {
+            document.getElementById('sidebar').classList.toggle('abierto');
+        }
+
+        function mostrarMensaje(texto, error = false) {
+            mensaje.textContent = texto;
+            mensaje.className = texto ? (error ? 'error' : 'exito') : '';
+        }
+
+        function obtenerDatosFormulario() {
+            return {
+                nombres: campos.nombres.value.trim(),
+                apellidos: campos.apellidos.value.trim(),
+                puesto: campos.puesto.value.trim(),
+                correo: campos.correo.value.trim(),
+                fecha_contratacion: campos.fecha.value
+            };
+        }
+
+        function limpiarFormulario() {
+            formulario.reset();
+            empleadoEditando = null;
+
+            document.getElementById('tituloFormulario').textContent =
+                'Registrar nuevo empleado';
+
+            document.getElementById('btnGuardar').textContent =
+                '💾 Registrar empleado';
+
+            document.getElementById('btnCancelar').style.display =
+                'none';
+
+            mostrarMensaje('');
+        }
+
+        async function cargarEmpleados() {
+            tabla.innerHTML = `
+                <tr>
+                    <td colspan="7" class="sin-registros">
+                        Cargando empleados...
+                    </td>
+                </tr>
+            `;
+
+            try {
+                const respuesta = await fetch('/api/empleados');
+                const empleados = await respuesta.json();
+
+                if (!respuesta.ok) {
+                    throw new Error(
+                        empleados.mensaje || 'Error al consultar empleados'
+                    );
+                }
+
+                tabla.innerHTML = '';
+
+                if (empleados.length === 0) {
+                    tabla.innerHTML = `
+                        <tr>
+                            <td colspan="7" class="sin-registros">
+                                No hay empleados registrados.
+                            </td>
+                        </tr>
+                    `;
+                    mostrarMensaje('No hay empleados registrados.');
+                    return;
+                }
+
+                empleados.forEach(empleado => {
+                    const fila = document.createElement('tr');
+
+                    const valores = [
+                        empleado.id_empleado,
+                        empleado.nombres,
+                        empleado.apellidos,
+                        empleado.puesto,
+                        empleado.correo,
+                        empleado.fecha_contratacion
+                    ];
+
+                    valores.forEach(valor => {
+                        const celda = document.createElement('td');
+
+                        if (
+                            valor &&
+                            typeof valor === 'string' &&
+                            /^\d{4}-\d{2}-\d{2}T/.test(valor)
+                        ) {
+                            celda.textContent = valor.slice(0, 10);
+                        } else {
+                            celda.textContent = valor ?? '';
+                        }
+
+                        fila.appendChild(celda);
+                    });
+
+                    const celdaAcciones = document.createElement('td');
+                    celdaAcciones.className = 'acciones';
+
+                    const botonEditar = document.createElement('button');
+                    botonEditar.textContent = 'Editar';
+                    botonEditar.className = 'btn-editar';
+                    botonEditar.type = 'button';
+
+                    botonEditar.addEventListener('click', () => {
+                        editarEmpleado(empleado.id_empleado);
+                    });
+
+                    const botonEliminar = document.createElement('button');
+                    botonEliminar.textContent = 'Eliminar';
+                    botonEliminar.className = 'btn-eliminar';
+                    botonEliminar.type = 'button';
+
+                    botonEliminar.addEventListener('click', () => {
+                        eliminarEmpleado(empleado.id_empleado);
+                    });
+
+                    celdaAcciones.appendChild(botonEditar);
+                    celdaAcciones.appendChild(botonEliminar);
+
+                    fila.appendChild(celdaAcciones);
+                    tabla.appendChild(fila);
+                });
+
+                mostrarMensaje(
+                    `Se encontraron ${empleados.length} empleado(s).`
+                );
+
+            } catch (error) {
+                tabla.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="sin-registros">
+                            Error al cargar empleados.
+                        </td>
+                    </tr>
+                `;
+
+                mostrarMensaje(error.message, true);
+            }
+        }
+
+        async function editarEmpleado(id) {
+            try {
+                const respuesta = await fetch(`/api/empleados/${id}`);
+                const empleado = await respuesta.json();
+
+                if (!respuesta.ok) {
+                    throw new Error(
+                        empleado.mensaje || 'No se pudo consultar el empleado'
+                    );
+                }
+
+                empleadoEditando = id;
+
+                campos.nombres.value = empleado.nombres;
+                campos.apellidos.value = empleado.apellidos;
+                campos.puesto.value = empleado.puesto;
+                campos.correo.value = empleado.correo;
+
+                campos.fecha.value = empleado.fecha_contratacion
+                    ? String(empleado.fecha_contratacion).slice(0, 10)
+                    : '';
+
+                document.getElementById('tituloFormulario').textContent =
+                    `Editar empleado número ${id}`;
+
+                document.getElementById('btnGuardar').textContent =
+                    'Guardar cambios';
+
+                document.getElementById('btnCancelar').style.display =
+                    'inline-block';
+
+                mostrarMensaje('Modifica los datos del empleado.');
+
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+
+            } catch (error) {
+                mostrarMensaje(error.message, true);
+            }
+        }
+
+        formulario.addEventListener('submit', async (evento) => {
+            evento.preventDefault();
+
+            const datos = obtenerDatosFormulario();
+
+            const metodo = empleadoEditando ? 'PUT' : 'POST';
+
+            const url = empleadoEditando
+                ? `/api/empleados/${empleadoEditando}`
+                : '/api/empleados';
+
+            try {
+                const respuesta = await fetch(url, {
+                    method: metodo,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(datos)
+                });
+
+                const resultado = await respuesta.json();
+
+                if (!respuesta.ok) {
+                    throw new Error(
+                        resultado.mensaje || 'No se pudo guardar el empleado'
+                    );
+                }
+
+                const mensajeExito =
+                    resultado.mensaje || 'Empleado guardado correctamente';
+
+                limpiarFormulario();
+                mostrarMensaje(mensajeExito);
+
+                await cargarEmpleados();
+
+                mostrarMensaje(mensajeExito);
+
+            } catch (error) {
+                mostrarMensaje(error.message, true);
+            }
+        });
+
+        async function eliminarEmpleado(id) {
+            const confirmar = confirm(
+                `¿Estás seguro de eliminar al empleado número ${id}?`
+            );
+
+            if (!confirmar) {
+                return;
+            }
+
+            try {
+                const respuesta = await fetch(`/api/empleados/${id}`, {
+                    method: 'DELETE'
+                });
+
+                const resultado = await respuesta.json();
+
+                if (!respuesta.ok) {
+                    throw new Error(
+                        resultado.mensaje || 'No se pudo eliminar el empleado'
+                    );
+                }
+
+                if (empleadoEditando === id) {
+                    limpiarFormulario();
+                }
+
+                const mensajeExito =
+                    resultado.mensaje || 'Empleado eliminado correctamente';
+
+                await cargarEmpleados();
+                mostrarMensaje(mensajeExito);
+
+            } catch (error) {
+                mostrarMensaje(error.message, true);
+            }
+        }
+
+        document.getElementById('btnCancelar').addEventListener('click', () => {
+            limpiarFormulario();
+        });
+
+        cargarEmpleados();
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,940 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vuelos | AeroGestión</title>
+
+    <style>
+        :root {
+            --oscuro: #10243d;
+            --azul: #183b65;
+            --azul-claro: #2563a6;
+            --fondo: #f1f5f9;
+            --texto: #1e293b;
+            --gris: #64748b;
+            --borde: #e2e8f0;
+            --verde: #15803d;
+            --rojo: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: var(--fondo);
+            color: var(--texto);
+        }
+
+        /* BARRA LATERAL */
+        .sidebar {
+            width: 255px;
+            height: 100vh;
+            background: var(--oscuro);
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: transform .3s;
+        }
+
+        .logo {
+            padding: 25px 20px;
+            font-size: 23px;
+            font-weight: bold;
+            border-bottom: 1px solid #ffffff20;
+        }
+
+        .logo span {
+            color: #60a5fa;
+        }
+
+        .grupo-menu {
+            padding: 18px 15px 5px;
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .menu a {
+            display: block;
+            color: #cbd5e1;
+            text-decoration: none;
+            padding: 12px 20px;
+            margin: 3px 10px;
+            border-radius: 7px;
+            font-size: 14px;
+            transition: .2s;
+        }
+
+        .menu a:hover,
+        .menu a.activo {
+            background: var(--azul-claro);
+            color: white;
+        }
+
+        /* CONTENIDO PRINCIPAL */
+        .contenido {
+            margin-left: 255px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 75px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 35px;
+            border-bottom: 1px solid var(--borde);
+        }
+
+        .topbar h2 {
+            margin: 0;
+            font-size: 19px;
+            color: var(--oscuro);
+        }
+
+        .usuario {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--gris);
+            font-size: 14px;
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            background: #dbeafe;
+            color: var(--azul);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .menu-movil {
+            display: none;
+            border: none;
+            background: var(--azul);
+            color: white;
+            padding: 9px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 19px;
+        }
+
+        main {
+            max-width: 1600px;
+            margin: auto;
+            padding: 32px 35px;
+        }
+
+        .encabezado {
+            margin-bottom: 25px;
+        }
+
+        .breadcrumb {
+            color: var(--gris);
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .encabezado h1 {
+            color: var(--oscuro);
+            font-size: 28px;
+            margin: 0 0 8px;
+        }
+
+        .encabezado p {
+            color: var(--gris);
+            margin: 0;
+            font-size: 14px;
+        }
+
+        /* TARJETAS */
+        .tarjeta {
+            background: white;
+            border: 1px solid var(--borde);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px #00000008;
+        }
+
+        .titulo-tarjeta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .icono-tarjeta {
+            width: 42px;
+            height: 42px;
+            background: #dbeafe;
+            color: var(--azul);
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+        }
+
+        .titulo-tarjeta h2 {
+            color: var(--oscuro);
+            font-size: 19px;
+            margin: 0 0 4px;
+        }
+
+        .titulo-tarjeta p {
+            color: var(--gris);
+            font-size: 13px;
+            margin: 0;
+        }
+
+        /* FORMULARIO */
+        .formulario {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(180px, 1fr));
+            gap: 18px;
+        }
+
+        .campo {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: bold;
+            color: #334155;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            outline: none;
+            background: white;
+            color: var(--texto);
+            font-size: 14px;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--azul-claro);
+            box-shadow: 0 0 0 3px #2563a620;
+        }
+
+        .acciones-formulario {
+            display: flex;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        button {
+            border: none;
+            border-radius: 7px;
+            padding: 11px 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        button:hover {
+            opacity: .88;
+            transform: translateY(-1px);
+        }
+
+        .guardar {
+            background: var(--azul-claro);
+            color: white;
+        }
+
+        .cancelar {
+            background: #64748b;
+            color: white;
+        }
+
+        /* TABLA */
+        .tabla-contenedor {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1100px;
+            border-collapse: collapse;
+            margin-top: 5px;
+        }
+
+        th {
+            background: var(--oscuro);
+            color: white;
+            padding: 15px 12px;
+            text-align: center;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 13px 12px;
+            border-bottom: 1px solid var(--borde);
+            text-align: center;
+            font-size: 13px;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .estado {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            background: #dcfce7;
+            color: #166534;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .estado-programado {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .estado-en-vuelo {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .estado-aterrizado {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .estado-cancelado {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .estado-retrasado {
+            background: #ffedd5;
+            color: #c2410c;
+        }
+
+        .editar {
+            background: #2563eb;
+            color: white;
+            padding: 8px 11px;
+            margin: 2px;
+            font-size: 12px;
+        }
+
+        .eliminar {
+            background: var(--rojo);
+            color: white;
+            padding: 8px 11px;
+            margin: 2px;
+            font-size: 12px;
+        }
+
+        .mensaje {
+            margin-top: 16px;
+            color: var(--gris);
+            font-size: 13px;
+        }
+
+        .estadistica {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            padding: 16px 20px;
+            border-radius: 9px;
+            margin-bottom: 20px;
+        }
+
+        .estadistica-icono {
+            font-size: 26px;
+        }
+
+        .estadistica strong {
+            display: block;
+            font-size: 21px;
+            color: var(--azul);
+        }
+
+        .estadistica span {
+            color: var(--gris);
+            font-size: 12px;
+        }
+
+        footer {
+            padding: 22px;
+            text-align: center;
+            color: var(--gris);
+            font-size: 12px;
+            border-top: 1px solid var(--borde);
+            background: white;
+        }
+
+        @media (max-width: 1100px) {
+            .formulario {
+                grid-template-columns: repeat(2, minmax(180px, 1fr));
+            }
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.abierto {
+                transform: translateX(0);
+            }
+
+            .contenido {
+                margin-left: 0;
+            }
+
+            .menu-movil {
+                display: block;
+            }
+
+            .topbar {
+                padding: 0 20px;
+            }
+
+            main {
+                padding: 25px 20px;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .formulario {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar h2 {
+                font-size: 16px;
+            }
+
+            .usuario span {
+                display: none;
+            }
+
+            .encabezado h1 {
+                font-size: 23px;
+            }
+
+            .tarjeta {
+                padding: 18px;
+            }
+
+            .acciones-formulario {
+                flex-direction: column;
+            }
+
+            .acciones-formulario button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- BARRA LATERAL -->
+<aside class="sidebar" id="sidebar">
+
+    <div class="logo">✈ Aero<span>Gestión</span></div>
+
+    <nav class="menu">
+
+        <div class="grupo-menu">MENÚ PRINCIPAL</div>
+        <a href="index.html">🏠 Panel principal</a>
+        <a href="aeropuertos.html">🌎 Aeropuertos</a>
+        <a href="aerolineas.html">✈ Aerolíneas</a>
+        <a href="terminales.html">🏢 Terminales</a>
+        <a href="puertas.html">🚪 Puertas</a>
+        <a href="aeronaves.html">🛩 Aeronaves</a>
+        <a href="vuelos.html" class="activo">🛫 Vuelos</a>
+        <a href="vuelo_puertas.html">🔗 Vuelo - Puertas</a>
+
+        <div class="grupo-menu">GESTIÓN DE PASAJEROS</div>
+        <a href="pasajeros.html">👥 Pasajeros</a>
+        <a href="reservaciones.html">📋 Reservaciones</a>
+        <a href="boletos.html">🎫 Boletos</a>
+        <a href="equipajes.html">🧳 Equipajes</a>
+        <a href="pagos.html">💳 Pagos</a>
+
+        <div class="grupo-menu">GESTIÓN DE PERSONAL</div>
+        <a href="empleados.html">👨‍💼 Empleados</a>
+        <a href="empleado_vuelo.html">👥 Empleado - Vuelo</a>
+        <a href="especialidades.html">📚 Especialidades</a>
+        <a href="empleado_especialidad.html">🔗 Empleado - Especialidad</a>
+
+    </nav>
+</aside>
+
+<!-- CONTENIDO -->
+<div class="contenido">
+
+    <header class="topbar">
+        <div style="display:flex; align-items:center; gap:15px;">
+            <button class="menu-movil" onclick="toggleMenu()">☰</button>
+            <h2>Administración de vuelos</h2>
+        </div>
+
+        <div class="usuario">
+            <div class="avatar">A</div>
+            <span>Administrador</span>
+        </div>
+    </header>
+
+    <main>
+
+        <section class="encabezado">
+            <div class="breadcrumb">Panel principal / Gestión de vuelos</div>
+            <h1>🛫 Gestión de vuelos</h1>
+            <p>Registra, consulta y administra los vuelos del aeropuerto.</p>
+        </section>
+
+        <!-- FORMULARIO -->
+        <section class="tarjeta">
+
+            <div class="titulo-tarjeta">
+                <div class="icono-tarjeta">📝</div>
+                <div>
+                    <h2 id="tituloFormulario">Registrar nuevo vuelo</h2>
+                    <p>Completa la información para registrar un vuelo.</p>
+                </div>
+            </div>
+
+            <form id="formularioVuelo">
+
+                <div class="formulario">
+
+                    <div class="campo">
+                        <label for="codigo_vuelo">Código del vuelo</label>
+                        <input type="text" id="codigo_vuelo" maxlength="12"
+                               placeholder="Ej. AM101" required>
+                    </div>
+
+                    <div class="campo">
+                        <label for="id_aerolinea">Aerolínea</label>
+                        <select id="id_aerolinea" required>
+                            <option value="">Selecciona una aerolínea</option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
+                        <label for="id_aeronave">Aeronave</label>
+                        <select id="id_aeronave" required>
+                            <option value="">Selecciona una aeronave</option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
+                        <label for="aeropuerto_origen">Aeropuerto de origen</label>
+                        <select id="aeropuerto_origen" required>
+                            <option value="">Selecciona el origen</option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
+                        <label for="aeropuerto_destino">Aeropuerto de destino</label>
+                        <select id="aeropuerto_destino" required>
+                            <option value="">Selecciona el destino</option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
+                        <label for="fecha_salida">Fecha y hora de salida</label>
+                        <input type="datetime-local" id="fecha_salida" required>
+                    </div>
+
+                    <div class="campo">
+                        <label for="fecha_llegada">Fecha y hora de llegada</label>
+                        <input type="datetime-local" id="fecha_llegada" required>
+                    </div>
+
+                    <div class="campo">
+                        <label for="estado">Estado del vuelo</label>
+                        <select id="estado" required>
+                            <option value="Programado">Programado</option>
+                            <option value="En vuelo">En vuelo</option>
+                            <option value="Aterrizado">Aterrizado</option>
+                            <option value="Cancelado">Cancelado</option>
+                            <option value="Retrasado">Retrasado</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="acciones-formulario">
+                    <button type="submit" class="guardar" id="btnGuardar">
+                        Registrar vuelo
+                    </button>
+
+                    <button type="button" class="cancelar" id="btnCancelar"
+                            style="display:none" onclick="cancelarEdicion()">
+                        Cancelar edición
+                    </button>
+                </div>
+
+            </form>
+
+            <p id="mensajeFormulario" class="mensaje"></p>
+
+        </section>
+
+        <!-- LISTADO -->
+        <section class="tarjeta">
+
+            <div class="titulo-tarjeta">
+                <div class="icono-tarjeta">📋</div>
+                <div>
+                    <h2>Listado de vuelos</h2>
+                    <p>Consulta y administra los vuelos registrados.</p>
+                </div>
+            </div>
+
+            <div class="estadistica">
+                <div class="estadistica-icono">🛫</div>
+                <div>
+                    <strong id="totalVuelos">0</strong>
+                    <span>Vuelos registrados</span>
+                </div>
+            </div>
+
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Aerolínea</th>
+                            <th>Aeronave</th>
+                            <th>Origen</th>
+                            <th>Destino</th>
+                            <th>Salida</th>
+                            <th>Llegada</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tablaVuelos">
+                        <tr>
+                            <td colspan="9">Cargando vuelos...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p id="mensaje" class="mensaje"></p>
+
+        </section>
+
+    </main>
+
+    <footer>
+        Sistema de Administración Aeroportuaria | AeroGestión © 2026
+    </footer>
+
+</div>
+
+<script>
+    let idVueloEditando = null;
+
+    const formulario = document.getElementById('formularioVuelo');
+    const tabla = document.getElementById('tablaVuelos');
+    const mensaje = document.getElementById('mensaje');
+    const mensajeFormulario = document.getElementById('mensajeFormulario');
+
+    function toggleMenu() {
+        document.getElementById('sidebar').classList.toggle('abierto');
+    }
+
+    async function cargarCatalogos() {
+        try {
+            const [aerolineas, aeronaves, aeropuertos] = await Promise.all([
+                fetch('/api/aerolineas').then(r => {
+                    if (!r.ok) throw new Error('Error al consultar aerolíneas');
+                    return r.json();
+                }),
+                fetch('/api/aeronaves').then(r => {
+                    if (!r.ok) throw new Error('Error al consultar aeronaves');
+                    return r.json();
+                }),
+                fetch('/api/aeropuertos').then(r => {
+                    if (!r.ok) throw new Error('Error al consultar aeropuertos');
+                    return r.json();
+                })
+            ]);
+
+            llenarSelect('id_aerolinea', aerolineas, 'id_aerolinea', 'nombre', 'Selecciona una aerolínea');
+            llenarSelect('id_aeronave', aeronaves, 'id_aeronave', 'modelo', 'Selecciona una aeronave');
+            llenarSelect('aeropuerto_origen', aeropuertos, 'id_aeropuerto', 'nombre', 'Selecciona el origen');
+            llenarSelect('aeropuerto_destino', aeropuertos, 'id_aeropuerto', 'nombre', 'Selecciona el destino');
+
+        } catch (error) {
+            mensajeFormulario.textContent = error.message;
+        }
+    }
+
+    function llenarSelect(id, datos, campoId, campoNombre, textoInicial) {
+        const select = document.getElementById(id);
+        select.innerHTML = `<option value="">${textoInicial}</option>`;
+
+        datos.forEach(item => {
+            const opcion = document.createElement('option');
+            opcion.value = item[campoId];
+            opcion.textContent = item[campoNombre];
+            select.appendChild(opcion);
+        });
+    }
+
+    function convertirFechaParaInput(fecha) {
+        if (!fecha) return '';
+
+        const valor = new Date(fecha);
+        const ajustarZona = new Date(valor.getTime() - valor.getTimezoneOffset() * 60000);
+
+        return ajustarZona.toISOString().slice(0, 16);
+    }
+
+    function mostrarFecha(fecha) {
+        if (!fecha) return '';
+
+        const valor = new Date(fecha);
+
+        if (isNaN(valor.getTime())) return fecha;
+
+        return valor.toLocaleString('es-MX');
+    }
+
+    function obtenerClaseEstado(estado) {
+        const clases = {
+            'Programado': 'estado-programado',
+            'En vuelo': 'estado-en-vuelo',
+            'Aterrizado': 'estado-aterrizado',
+            'Cancelado': 'estado-cancelado',
+            'Retrasado': 'estado-retrasado'
+        };
+
+        return clases[estado] || '';
+    }
+
+    async function cargarVuelos() {
+        try {
+            const respuesta = await fetch('/api/vuelos');
+
+            if (!respuesta.ok) {
+                throw new Error('No se pudieron consultar los vuelos');
+            }
+
+            const vuelos = await respuesta.json();
+
+            tabla.innerHTML = '';
+
+            if (vuelos.length === 0) {
+                tabla.innerHTML = '<tr><td colspan="9">No hay vuelos registrados.</td></tr>';
+                mensaje.textContent = 'Total de vuelos registrados: 0';
+                document.getElementById('totalVuelos').textContent = '0';
+                return;
+            }
+
+            vuelos.forEach(vuelo => {
+                const fila = document.createElement('tr');
+
+                const datos = [
+                    vuelo.codigo_vuelo,
+                    vuelo.aerolinea,
+                    vuelo.aeronave,
+                    vuelo.nombre_origen ?? vuelo.aeropuerto_origen,
+                    vuelo.nombre_destino ?? vuelo.aeropuerto_destino,
+                    mostrarFecha(vuelo.fecha_salida),
+                    mostrarFecha(vuelo.fecha_llegada),
+                    vuelo.estado
+                ];
+
+                datos.forEach((dato, indice) => {
+                    const celda = document.createElement('td');
+
+                    if (indice === 7) {
+                        const etiqueta = document.createElement('span');
+                        etiqueta.className = `estado ${obtenerClaseEstado(dato)}`;
+                        etiqueta.textContent = dato ?? '';
+                        celda.appendChild(etiqueta);
+                    } else {
+                        celda.textContent = dato ?? '';
+                    }
+
+                    fila.appendChild(celda);
+                });
+
+                const acciones = document.createElement('td');
+
+                const btnEditar = document.createElement('button');
+                btnEditar.textContent = 'Editar';
+                btnEditar.className = 'editar';
+                btnEditar.onclick = () => editarVuelo(vuelo);
+
+                const btnEliminar = document.createElement('button');
+                btnEliminar.textContent = 'Eliminar';
+                btnEliminar.className = 'eliminar';
+                btnEliminar.onclick = () => eliminarVuelo(vuelo.id_vuelo);
+
+                acciones.appendChild(btnEditar);
+                acciones.appendChild(btnEliminar);
+                fila.appendChild(acciones);
+
+                tabla.appendChild(fila);
+            });
+
+            document.getElementById('totalVuelos').textContent = vuelos.length;
+            mensaje.textContent = `Total de vuelos registrados: ${vuelos.length}`;
+
+        } catch (error) {
+            tabla.innerHTML = '<tr><td colspan="9">Error al cargar los vuelos.</td></tr>';
+            mensaje.textContent = error.message;
+            document.getElementById('totalVuelos').textContent = '0';
+        }
+    }
+
+    formulario.addEventListener('submit', async function(evento) {
+        evento.preventDefault();
+
+        const datos = {
+            codigo_vuelo: document.getElementById('codigo_vuelo').value.trim(),
+            id_aerolinea: document.getElementById('id_aerolinea').value,
+            id_aeronave: document.getElementById('id_aeronave').value,
+            aeropuerto_origen: document.getElementById('aeropuerto_origen').value,
+            aeropuerto_destino: document.getElementById('aeropuerto_destino').value,
+            fecha_salida: document.getElementById('fecha_salida').value,
+            fecha_llegada: document.getElementById('fecha_llegada').value,
+            estado: document.getElementById('estado').value
+        };
+
+        if (datos.aeropuerto_origen === datos.aeropuerto_destino) {
+            mensajeFormulario.textContent = 'El aeropuerto de origen y destino deben ser diferentes.';
+            return;
+        }
+
+        if (new Date(datos.fecha_llegada) <= new Date(datos.fecha_salida)) {
+            mensajeFormulario.textContent = 'La fecha de llegada debe ser posterior a la salida.';
+            return;
+        }
+
+        try {
+            const url = idVueloEditando
+                ? `/api/vuelos/${idVueloEditando}`
+                : '/api/vuelos';
+
+            const metodo = idVueloEditando ? 'PUT' : 'POST';
+
+            const respuesta = await fetch(url, {
+                method: metodo,
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(datos)
+            });
+
+            const resultado = await respuesta.json();
+
+            if (!respuesta.ok) {
+                throw new Error(resultado.mensaje || resultado.error || 'No se pudo guardar el vuelo');
+            }
+
+            mensajeFormulario.textContent = resultado.mensaje || 'Vuelo guardado correctamente.';
+
+            cancelarEdicion();
+            await cargarVuelos();
+
+        } catch (error) {
+            mensajeFormulario.textContent = error.message;
+        }
+    });
+
+    function editarVuelo(vuelo) {
+        idVueloEditando = vuelo.id_vuelo;
+
+        document.getElementById('codigo_vuelo').value = vuelo.codigo_vuelo;
+        document.getElementById('id_aerolinea').value = vuelo.id_aerolinea;
+        document.getElementById('id_aeronave').value = vuelo.id_aeronave;
+        document.getElementById('aeropuerto_origen').value = vuelo.aeropuerto_origen;
+        document.getElementById('aeropuerto_destino').value = vuelo.aeropuerto_destino;
+        document.getElementById('fecha_salida').value = convertirFechaParaInput(vuelo.fecha_salida);
+        document.getElementById('fecha_llegada').value = convertirFechaParaInput(vuelo.fecha_llegada);
+        document.getElementById('estado').value = vuelo.estado;
+
+        document.getElementById('tituloFormulario').textContent = 'Editar vuelo';
+        document.getElementById('btnGuardar').textContent = 'Guardar cambios';
+        document.getElementById('btnCancelar').style.display = 'inline-block';
+
+        mensajeFormulario.textContent = 'Modifica los datos del vuelo seleccionado.';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelarEdicion() {
+        idVueloEditando = null;
+        formulario.reset();
+
+        document.getElementById('tituloFormulario').textContent = 'Registrar nuevo vuelo';
+        document.getElementById('btnGuardar').textContent = 'Registrar vuelo';
+        document.getElementById('btnCancelar').style.display = 'none';
+    }
+
+    async function eliminarVuelo(id) {
+        if (!confirm('¿Estás seguro de eliminar este vuelo?')) {
+            return;
+        }
+
+        try {
+            const respuesta = await fetch(`/api/vuelos/${id}`, {
+                method: 'DELETE'
+            });
+
+            const resultado = await respuesta.json();
+
+            if (!respuesta.ok) {
+                throw new Error(resultado.mensaje || resultado.error || 'No se pudo eliminar el vuelo');
+            }
+
+            mensaje.textContent = resultado.mensaje || 'Vuelo eliminado correctamente.';
+            await cargarVuelos();
+
+        } catch (error) {
+            mensaje.textContent = error.message;
+        }
+    }
+
+    async function iniciar() {
+        await cargarCatalogos();
+        await cargarVuelos();
+    }
+
+    iniciar();
+</script>
+
+</body>
+</html>

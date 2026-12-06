@@ -1,0 +1,695 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroGestión | Panel Principal</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        :root {
+            --azul-oscuro: #10243d;
+            --azul: #183b65;
+            --azul-claro: #2563a6;
+            --fondo: #f1f5f9;
+            --texto: #1e293b;
+            --gris: #64748b;
+            --blanco: #ffffff;
+        }
+
+        body {
+            background: var(--fondo);
+            color: var(--texto);
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 255px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: var(--azul-oscuro);
+            color: white;
+            padding: 25px 16px;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 5px 10px 25px;
+            border-bottom: 1px solid #ffffff20;
+        }
+
+        .logo-icon {
+            font-size: 32px;
+        }
+
+        .logo h2 {
+            font-size: 21px;
+            letter-spacing: 0.5px;
+        }
+
+        .logo small {
+            display: block;
+            color: #a9bdd4;
+            font-size: 10px;
+            margin-top: 4px;
+        }
+
+        .menu-titulo {
+            color: #91a9c4;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1.2px;
+            margin: 25px 10px 12px;
+        }
+
+        .menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #d6e1ee;
+            text-decoration: none;
+            padding: 12px;
+            margin-bottom: 5px;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .menu a:hover,
+        .menu a.activo {
+            background: #ffffff18;
+            color: white;
+        }
+
+        .menu a.activo {
+            border-left: 3px solid #60a5fa;
+        }
+
+        .menu-icono {
+            width: 22px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        .contenido {
+            margin-left: 255px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 75px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 35px;
+            box-shadow: 0 2px 8px #00000008;
+        }
+
+        .topbar h3 {
+            color: var(--azul-oscuro);
+            font-size: 19px;
+        }
+
+        .usuario {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--gris);
+            font-size: 13px;
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+        }
+
+        main {
+            padding: 32px 35px;
+            max-width: 1600px;
+            margin: auto;
+        }
+
+        .bienvenida {
+            background: linear-gradient(120deg, #10243d, #24558b);
+            color: white;
+            padding: 30px;
+            border-radius: 14px;
+            margin-bottom: 28px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bienvenida h1 {
+            font-size: 27px;
+            margin-bottom: 10px;
+        }
+
+        .bienvenida p {
+            color: #d7e5f5;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .bienvenida-icono {
+            position: absolute;
+            right: 45px;
+            top: 10px;
+            font-size: 95px;
+            opacity: 0.16;
+        }
+
+        .seccion-titulo {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .seccion-titulo h2 {
+            color: var(--azul-oscuro);
+            font-size: 20px;
+        }
+
+        .buscador {
+            padding: 11px 15px;
+            border: 1px solid #d5deea;
+            border-radius: 8px;
+            width: 260px;
+            max-width: 100%;
+            outline: none;
+            background: white;
+        }
+
+        .buscador:focus {
+            border-color: var(--azul-claro);
+            box-shadow: 0 0 0 3px #2563a61a;
+        }
+
+        .modulos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        .modulo {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            border: 1px solid #e5eaf1;
+            box-shadow: 0 3px 12px #00000008;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            min-height: 190px;
+        }
+
+        .modulo:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px #00000012;
+        }
+
+        .modulo-icono {
+            width: 48px;
+            height: 48px;
+            border-radius: 11px;
+            background: #eaf2fc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+            margin-bottom: 16px;
+        }
+
+        .modulo h3 {
+            color: var(--azul-oscuro);
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .modulo p {
+            color: var(--gris);
+            font-size: 13px;
+            line-height: 1.5;
+            flex-grow: 1;
+            margin-bottom: 17px;
+        }
+
+        .modulo a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--azul);
+            color: white;
+            text-decoration: none;
+            padding: 10px 14px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .modulo a:hover {
+            background: var(--azul-claro);
+        }
+
+        .sin-resultados {
+            display: none;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            color: var(--gris);
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: var(--gris);
+            font-size: 12px;
+        }
+
+        .menu-movil {
+            display: none;
+            background: var(--azul);
+            color: white;
+            border: none;
+            padding: 9px 13px;
+            border-radius: 6px;
+            font-size: 19px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 230px;
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+
+            .sidebar.abierto {
+                transform: translateX(0);
+            }
+
+            .contenido {
+                margin-left: 0;
+            }
+
+            .menu-movil {
+                display: block;
+            }
+
+            .topbar {
+                padding: 0 20px;
+            }
+
+            main {
+                padding: 25px 20px;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .usuario span {
+                display: none;
+            }
+
+            .bienvenida {
+                padding: 23px;
+            }
+
+            .bienvenida h1 {
+                font-size: 22px;
+            }
+
+            .bienvenida-icono {
+                right: 10px;
+                font-size: 65px;
+            }
+
+            .seccion-titulo {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .buscador {
+                width: 100%;
+            }
+
+            .modulos {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="logo">
+            <div class="logo-icon">✈️</div>
+            <div>
+                <h2>AeroGestión</h2>
+                <small>SISTEMA AEROPORTUARIO</small>
+            </div>
+        </div>
+
+        <p class="menu-titulo">MENÚ PRINCIPAL</p>
+
+        <nav class="menu">
+            <a href="/" class="activo">
+                <span class="menu-icono">▦</span>
+                Panel principal
+            </a>
+
+            <a href="/aeropuertos.html">
+                <span class="menu-icono">🌐</span>
+                Aeropuertos
+            </a>
+
+            <a href="/aerolineas.html">
+                <span class="menu-icono">🏢</span>
+                Aerolíneas
+            </a>
+
+            <a href="/terminales.html">
+                <span class="menu-icono">🏬</span>
+                Terminales
+            </a>
+
+            <a href="/puertas.html">
+                <span class="menu-icono">🚪</span>
+                Puertas
+            </a>
+
+            <a href="/aeronaves.html">
+                <span class="menu-icono">✈️</span>
+                Aeronaves
+            </a>
+
+            <a href="/vuelos.html">
+                <span class="menu-icono">🛫</span>
+                Vuelos
+            </a>
+
+            <a href="/vuelo_puertas.html">
+                <span class="menu-icono">🔗</span>
+                Asignación de puertas
+            </a>
+        </nav>
+
+        <p class="menu-titulo">GESTIÓN DE PASAJEROS</p>
+
+        <nav class="menu">
+            <a href="/pasajeros.html">
+                <span class="menu-icono">👥</span>
+                Pasajeros
+            </a>
+
+            <a href="/reservaciones.html">
+                <span class="menu-icono">📅</span>
+                Reservaciones
+            </a>
+
+            <a href="/boletos.html">
+                <span class="menu-icono">🎫</span>
+                Boletos
+            </a>
+
+            <a href="/equipajes.html">
+                <span class="menu-icono">🧳</span>
+                Equipajes
+            </a>
+
+            <a href="/pagos.html">
+                <span class="menu-icono">💳</span>
+                Pagos
+            </a>
+        </nav>
+
+        <p class="menu-titulo">GESTIÓN DE PERSONAL</p>
+
+        <nav class="menu">
+            <a href="/empleados.html">
+                <span class="menu-icono">👨‍✈️</span>
+                Empleados
+            </a>
+
+            <a href="/empleado_vuelo.html">
+                <span class="menu-icono">📋</span>
+                Asignación de empleados
+            </a>
+
+            <a href="/especialidades.html">
+                <span class="menu-icono">🎓</span>
+                Especialidades
+            </a>
+
+            <a href="/empleado_especialidad.html">
+                <span class="menu-icono">📜</span>
+                Certificaciones
+            </a>
+        </nav>
+
+    </aside>
+
+    <div class="contenido">
+
+        <header class="topbar">
+
+            <div style="display:flex; align-items:center; gap:15px;">
+                <button class="menu-movil" onclick="alternarMenu()">☰</button>
+                <h3>Panel de administración</h3>
+            </div>
+
+            <div class="usuario">
+                <div class="avatar">👤</div>
+                <span>Administración Aeroportuaria</span>
+            </div>
+
+        </header>
+
+        <main>
+
+            <section class="bienvenida">
+                <div class="bienvenida-icono">✈️</div>
+
+                <h1>Bienvenido a AeroGestión</h1>
+
+                <p>
+                    Sistema integral de administración aeroportuaria.
+                    Gestiona vuelos, aerolíneas, pasajeros, aeronaves
+                    y todas las operaciones desde un solo lugar.
+                </p>
+            </section>
+
+            <section>
+
+                <div class="seccion-titulo">
+                    <h2>📊 Módulos del sistema</h2>
+
+                    <input
+                        type="search"
+                        class="buscador"
+                        id="buscador"
+                        placeholder="Buscar un módulo..."
+                        oninput="buscarModulos()"
+                    >
+                </div>
+
+                <div class="modulos" id="modulos">
+
+                    <div class="modulo">
+                        <div class="modulo-icono">🏢</div>
+                        <h3>Aerolíneas</h3>
+                        <p>Administración de las aerolíneas registradas.</p>
+                        <a href="/aerolineas.html">Abrir módulo →</a>
+                    </div>
+
+                    <div class="modulo">
+                        <div class="modulo-icono">🌐</div>
+                        <h3>Aeropuertos</h3>
+                        <p>Gestión de aeropuertos y sus datos generales.</p>
+                        <a href="/aeropuertos.html">Abrir módulo →</a>
+                    </div>
+
+                    <div class="modulo">
+                        <div class="modulo-icono">🏬</div>
+                        <h3>Terminales</h3>
+                        <p>Administración de terminales aeroportuarias.</p>
+                        <a href="/terminales.html">Abrir módulo →</a>
+                    </div>
+
+                    <div class="modulo">
+                        <div class="modulo-icono">🚪</div>
+                        <h3>Puertas</h3>
+                        <p>Control de puertas de embarque y disponibilidad.</p>
+                        <a href="/puertas.html">Abrir módulo →</a>
+                    </div>
+
+                    <div class="modulo">
+                        <div class="modulo-icono">✈️</div>
+                        <h3>Aeronaves</h3>
+                        <p>Registro y administración de aeronaves.</p>
+                        <a href="/aeronaves.html">Abrir módulo →</a>
+                    </div>
+
+                    <div class="modulo">
+                        <div class="modulo-icono">🛫</div>
+                        <h3>Vuelos</h3>
+                        <p>Control de vuelos, horarios, rutas y estados.</p>
+                        <a href="/vuelos.html">Abrir módulo →</a>
+                    </div>
+
+                    <div class="modulo">
+                        <div class="modulo-icono">🔗</div>
+                        <h3>Asignación de puertas</h3>
+                        <p>Relación entre vuelos y puertas de embarque.</p>
+                        <a href="/vuelo_puertas.html">Abrir módulo →</a>
+                    </div>
+
+                    <div class="modulo">
+                        <div class="modulo-icono">👥</div>
+                        <h3>Pasajeros</h3>
+                        <p>Administración de información de pasajeros.</p>
+                        <a href="/pasajeros.html">Abrir módulo →</a>
+                    </div>
+
+                    <div class="modulo">
+                        <div class="modulo-icono">📅</div>
+                        <h3>Reservaciones</h3>
+                        <p>Registro y seguimiento de reservaciones.</p>
+                        <a href="/reservaciones.html">Abrir módulo →</a>
+                    </div>
+
+                    <div class="modulo">
+                        <div class="modulo-icono">🎫</div>
+                        <h3>Boletos</h3>
+                        <p>Control de boletos emitidos a pasajeros.</p>
+                        <a href="/boletos.html">Abrir módulo →</a>
+                    </div>
+
+                    <div class="modulo">
+                        <div class="modulo-icono">🧳</div>
+                        <h3>Equipajes</h3>
+                        <p>Registro y seguimiento de equipajes.</p>
+                        <a href="/equipajes.html">Abrir módulo →</a>
+                    </div>
+
+                    <div class="modulo">
+                        <div class="modulo-icono">💳</div>
+                        <h3>Pagos</h3>
+                        <p>Administración de pagos y operaciones.</p>
+                        <a href="/pagos.html">Abrir módulo →</a>
+                    </div>
+
+                    <div class="modulo">
+                        <div class="modulo-icono">👨‍✈️</div>
+                        <h3>Empleados</h3>
+                        <p>Gestión del personal aeroportuario.</p>
+                        <a href="/empleados.html">Abrir módulo →</a>
+                    </div>
+
+                    <div class="modulo">
+                        <div class="modulo-icono">📋</div>
+                        <h3>Asignación de empleados</h3>
+                        <p>Control de empleados asignados a vuelos.</p>
+                        <a href="/empleado_vuelo.html">Abrir módulo →</a>
+                    </div>
+
+                    <div class="modulo">
+                        <div class="modulo-icono">🎓</div>
+                        <h3>Especialidades</h3>
+                        <p>Administración de especialidades del personal.</p>
+                        <a href="/especialidades.html">Abrir módulo →</a>
+                    </div>
+
+                    <div class="modulo">
+                        <div class="modulo-icono">📜</div>
+                        <h3>Certificaciones</h3>
+                        <p>Control de certificaciones de empleados.</p>
+                        <a href="/empleado_especialidad.html">Abrir módulo →</a>
+                    </div>
+
+                </div>
+
+                <div class="sin-resultados" id="sinResultados">
+                    No se encontraron módulos con ese nombre.
+                </div>
+
+            </section>
+
+        </main>
+
+        <footer>
+            AeroGestión | Sistema de Administración Aeroportuaria | 2026
+        </footer>
+
+    </div>
+
+    <script>
+        function buscarModulos() {
+            const busqueda = document
+                .getElementById('buscador')
+                .value
+                .toLowerCase()
+                .trim();
+
+            const modulos = document.querySelectorAll('.modulo');
+            let encontrados = 0;
+
+            modulos.forEach(modulo => {
+                const contenido = modulo.textContent.toLowerCase();
+
+                if (contenido.includes(busqueda)) {
+                    modulo.style.display = 'flex';
+                    encontrados++;
+                } else {
+                    modulo.style.display = 'none';
+                }
+            });
+
+            document.getElementById('sinResultados').style.display =
+                encontrados === 0 ? 'block' : 'none';
+        }
+
+        function alternarMenu() {
+            document.getElementById('sidebar').classList.toggle('abierto');
+        }
+
+        document.querySelectorAll('.sidebar a').forEach(enlace => {
+            enlace.addEventListener('click', function() {
+                document.querySelectorAll('.sidebar a').forEach(item => {
+                    item.classList.remove('activo');
+                });
+
+                this.classList.add('activo');
+            });
+        });
+    </script>
+
+</body>
+</html>

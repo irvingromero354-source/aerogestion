@@ -1,0 +1,930 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administración de Pagos | AeroGestión</title>
+
+    <style>
+        :root {
+            --oscuro: #10243d;
+            --azul: #183b65;
+            --azul-claro: #2563a6;
+            --fondo: #f1f5f9;
+            --texto: #1e293b;
+            --gris: #64748b;
+            --borde: #e2e8f0;
+            --verde: #15803d;
+            --rojo: #dc2626;
+            --amarillo: #b7791f;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--fondo);
+            color: var(--texto);
+        }
+
+        .sidebar {
+            width: 255px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: var(--oscuro);
+            color: white;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: transform .3s ease;
+        }
+
+        .logo {
+            padding: 25px 20px;
+            font-size: 23px;
+            font-weight: bold;
+            border-bottom: 1px solid rgba(255,255,255,.12);
+        }
+
+        .logo span {
+            color: #60a5fa;
+        }
+
+        .menu-titulo {
+            padding: 22px 20px 8px;
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 12px 20px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 14px;
+            border-left: 4px solid transparent;
+            transition: .2s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.activo {
+            background: rgba(255,255,255,.10);
+            color: white;
+            border-left-color: #60a5fa;
+        }
+
+        .contenido {
+            margin-left: 255px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 75px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 35px;
+            border-bottom: 1px solid var(--borde);
+        }
+
+        .topbar h2 {
+            font-size: 18px;
+            margin: 0;
+            color: var(--oscuro);
+        }
+
+        .usuario {
+            color: var(--gris);
+            font-size: 14px;
+        }
+
+        .menu-movil {
+            display: none;
+            background: var(--azul);
+            padding: 9px 13px;
+        }
+
+        main {
+            max-width: 1600px;
+            margin: auto;
+            padding: 30px 35px;
+        }
+
+        .encabezado-pagina {
+            margin-bottom: 25px;
+        }
+
+        .breadcrumb {
+            color: var(--gris);
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .encabezado-pagina h1 {
+            margin: 0 0 8px;
+            color: var(--oscuro);
+            font-size: 27px;
+        }
+
+        .encabezado-pagina p {
+            margin: 0;
+            color: var(--gris);
+            font-size: 14px;
+        }
+
+        .contenedor {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            border: 1px solid var(--borde);
+            box-shadow: 0 3px 12px rgba(15,23,42,.04);
+        }
+
+        .encabezado-seccion {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .encabezado-seccion h2 {
+            margin: 0;
+            color: var(--oscuro);
+            font-size: 19px;
+        }
+
+        .formulario {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(220px, 1fr));
+            gap: 19px;
+        }
+
+        .campo {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .campo label {
+            font-size: 13px;
+            font-weight: bold;
+            color: #334155;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+            color: var(--texto);
+            background: white;
+            transition: .2s;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--azul-claro);
+            box-shadow: 0 0 0 3px rgba(37,99,166,.12);
+        }
+
+        .acciones-formulario {
+            grid-column: 1 / -1;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 5px;
+        }
+
+        button {
+            border: none;
+            border-radius: 7px;
+            padding: 11px 17px;
+            background: var(--azul-claro);
+            color: white;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        button:hover {
+            filter: brightness(.88);
+            transform: translateY(-1px);
+        }
+
+        button.secundario {
+            background: #64748b;
+        }
+
+        button.eliminar {
+            background: var(--rojo);
+        }
+
+        button.editar {
+            background: var(--amarillo);
+        }
+
+        button.actualizar {
+            background: var(--azul);
+        }
+
+        .tabla-contenedor {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1050px;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: var(--oscuro);
+            color: white;
+            padding: 14px 13px;
+            text-align: left;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 13px;
+            border-bottom: 1px solid var(--borde);
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        td.acciones {
+            white-space: nowrap;
+        }
+
+        td.acciones button {
+            margin: 2px;
+            padding: 8px 11px;
+            font-size: 12px;
+        }
+
+        #mensaje {
+            margin: 18px 0 0;
+            font-size: 13px;
+            font-weight: bold;
+            min-height: 18px;
+        }
+
+        .exito {
+            color: var(--verde);
+        }
+
+        .error {
+            color: var(--rojo);
+        }
+
+        .sin-registros {
+            text-align: center;
+            padding: 25px;
+            color: var(--gris);
+        }
+
+        .etiqueta-estado {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .estado-aprobado {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .estado-pendiente {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .estado-rechazado {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        footer {
+            padding: 20px;
+            text-align: center;
+            color: var(--gris);
+            font-size: 12px;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.abierto {
+                transform: translateX(0);
+            }
+
+            .contenido {
+                margin-left: 0;
+            }
+
+            .menu-movil {
+                display: inline-block;
+            }
+
+            .topbar {
+                padding: 0 18px;
+            }
+
+            main {
+                padding: 25px 18px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .formulario {
+                grid-template-columns: 1fr;
+            }
+
+            .acciones-formulario {
+                grid-column: auto;
+            }
+
+            .contenedor {
+                padding: 18px;
+            }
+
+            .encabezado-pagina h1 {
+                font-size: 23px;
+            }
+
+            .usuario {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="logo">✈️ Aero<span>Gestión</span></div>
+
+        <div class="menu-titulo">MENÚ PRINCIPAL</div>
+        <a href="index.html">🏠 Panel principal</a>
+        <a href="aeropuertos.html">🌎 Aeropuertos</a>
+        <a href="aerolineas.html">✈️ Aerolíneas</a>
+        <a href="terminales.html">🏢 Terminales</a>
+        <a href="puertas.html">🚪 Puertas</a>
+        <a href="aeronaves.html">🛩️ Aeronaves</a>
+        <a href="vuelos.html">🛫 Vuelos</a>
+        <a href="vuelo_puertas.html">🔗 Vuelo - Puertas</a>
+
+        <div class="menu-titulo">GESTIÓN DE PASAJEROS</div>
+        <a href="pasajeros.html">👥 Pasajeros</a>
+        <a href="reservaciones.html">📋 Reservaciones</a>
+        <a href="boletos.html">🎫 Boletos</a>
+        <a href="equipajes.html">🧳 Equipajes</a>
+        <a href="pagos.html" class="activo">💳 Pagos</a>
+
+        <div class="menu-titulo">GESTIÓN DE PERSONAL</div>
+        <a href="empleados.html">👨‍💼 Empleados</a>
+        <a href="empleado_vuelo.html">👥 Empleado - Vuelo</a>
+        <a href="especialidades.html">📚 Especialidades</a>
+        <a href="empleado_especialidad.html">🔗 Empleado - Especialidad</a>
+
+    </aside>
+
+    <div class="contenido">
+
+        <header class="topbar">
+            <div style="display:flex;align-items:center;gap:15px;">
+                <button class="menu-movil" onclick="alternarMenu()">☰</button>
+                <h2>Administración del sistema</h2>
+            </div>
+
+            <div class="usuario">✈️ Sistema Aeroportuario</div>
+        </header>
+
+        <main>
+
+            <div class="encabezado-pagina">
+                <div class="breadcrumb">Inicio / Gestión de pasajeros / Pagos</div>
+                <h1>💳 Administración de pagos</h1>
+                <p>Registra, consulta, modifica y administra los pagos de las reservaciones.</p>
+            </div>
+
+            <section class="contenedor">
+
+                <div class="encabezado-seccion">
+                    <h2 id="tituloFormulario">Registrar nuevo pago</h2>
+                </div>
+
+                <form id="formularioPago">
+
+                    <div class="formulario">
+
+                        <div class="campo">
+                            <label for="id_reservacion">Reservación y pasajero</label>
+                            <select id="id_reservacion" required>
+                                <option value="">Cargando reservaciones...</option>
+                            </select>
+                        </div>
+
+                        <div class="campo">
+                            <label for="fecha_pago">Fecha de pago</label>
+                            <input type="datetime-local" id="fecha_pago" required>
+                        </div>
+
+                        <div class="campo">
+                            <label for="monto">Monto ($)</label>
+                            <input
+                                type="number"
+                                id="monto"
+                                min="0.01"
+                                step="0.01"
+                                placeholder="Ej. 1800.00"
+                                required
+                            >
+                        </div>
+
+                        <div class="campo">
+                            <label for="metodo_pago">Método de pago</label>
+                            <select id="metodo_pago" required>
+                                <option value="">Selecciona un método</option>
+                                <option value="Tarjeta">Tarjeta</option>
+                                <option value="Transferencia">Transferencia</option>
+                                <option value="Efectivo">Efectivo</option>
+                            </select>
+                        </div>
+
+                        <div class="campo">
+                            <label for="estado">Estado del pago</label>
+                            <select id="estado" required>
+                                <option value="">Selecciona un estado</option>
+                                <option value="Pendiente">Pendiente</option>
+                                <option value="Aprobado">Aprobado</option>
+                                <option value="Rechazado">Rechazado</option>
+                            </select>
+                        </div>
+
+                        <div class="acciones-formulario">
+
+                            <button type="submit" id="botonGuardar">
+                                💾 Registrar pago
+                            </button>
+
+                            <button
+                                type="button"
+                                class="secundario"
+                                id="botonCancelar"
+                                hidden
+                                onclick="cancelarEdicion()"
+                            >
+                                Cancelar edición
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </form>
+
+                <p id="mensaje"></p>
+
+            </section>
+
+            <section class="contenedor">
+
+                <div class="encabezado-seccion">
+                    <h2>Lista de pagos registrados</h2>
+
+                    <button type="button" class="actualizar" onclick="cargarPagos()">
+                        ↻ Actualizar información
+                    </button>
+                </div>
+
+                <div class="tabla-contenedor">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID Pago</th>
+                                <th>ID Reservación</th>
+                                <th>Pasajero</th>
+                                <th>Fecha de pago</th>
+                                <th>Monto</th>
+                                <th>Método de pago</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tablaPagos">
+                            <tr>
+                                <td colspan="8" class="sin-registros">
+                                    Cargando pagos...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+
+            </section>
+
+        </main>
+
+        <footer>
+            © 2026 AeroGestión - Sistema de Administración Aeroportuaria
+        </footer>
+
+    </div>
+
+    <script>
+        let idPagoEditando = null;
+
+        const formulario = document.getElementById('formularioPago');
+        const tabla = document.getElementById('tablaPagos');
+        const mensaje = document.getElementById('mensaje');
+        const selectorReservacion = document.getElementById('id_reservacion');
+
+        function alternarMenu() {
+            document.getElementById('sidebar').classList.toggle('abierto');
+        }
+
+        function mostrarMensaje(texto, tipo = 'exito') {
+            mensaje.textContent = texto;
+            mensaje.className = tipo;
+        }
+
+        function fechaActualParaInput() {
+            const ahora = new Date();
+
+            const local = new Date(
+                ahora.getTime() - ahora.getTimezoneOffset() * 60000
+            );
+
+            return local.toISOString().slice(0, 16);
+        }
+
+        function fechaParaInput(valor) {
+            if (!valor) {
+                return fechaActualParaInput();
+            }
+
+            const fecha = new Date(valor);
+
+            if (Number.isNaN(fecha.getTime())) {
+                return fechaActualParaInput();
+            }
+
+            const local = new Date(
+                fecha.getTime() - fecha.getTimezoneOffset() * 60000
+            );
+
+            return local.toISOString().slice(0, 16);
+        }
+
+        function formatearFecha(valor) {
+            if (!valor) return '';
+
+            const fecha = new Date(valor);
+
+            return Number.isNaN(fecha.getTime())
+                ? valor
+                : fecha.toLocaleString('es-MX');
+        }
+
+        function obtenerClaseEstado(estado) {
+            const valor = String(estado || '').toLowerCase();
+
+            if (valor === 'aprobado') return 'estado-aprobado';
+            if (valor === 'pendiente') return 'estado-pendiente';
+            if (valor === 'rechazado') return 'estado-rechazado';
+
+            return '';
+        }
+
+        async function cargarReservaciones() {
+            try {
+                const respuesta = await fetch('/api/reservaciones');
+
+                if (!respuesta.ok) {
+                    throw new Error(
+                        'No se pudieron cargar las reservaciones'
+                    );
+                }
+
+                const reservaciones = await respuesta.json();
+
+                selectorReservacion.innerHTML =
+                    '<option value="">Selecciona una reservación</option>';
+
+                reservaciones.forEach(reservacion => {
+                    const opcion = document.createElement('option');
+
+                    opcion.value = reservacion.id_reservacion;
+
+                    opcion.textContent =
+                        `Reservación #${reservacion.id_reservacion} - ${reservacion.pasajero}`;
+
+                    selectorReservacion.appendChild(opcion);
+                });
+
+            } catch (error) {
+                selectorReservacion.innerHTML =
+                    '<option value="">Error al cargar reservaciones</option>';
+
+                mostrarMensaje(error.message, 'error');
+            }
+        }
+
+        async function cargarPagos() {
+            tabla.innerHTML = `
+                <tr>
+                    <td colspan="8" class="sin-registros">
+                        Cargando pagos...
+                    </td>
+                </tr>
+            `;
+
+            try {
+                const respuesta = await fetch('/api/pagos');
+
+                if (!respuesta.ok) {
+                    const detalle = await respuesta.json().catch(() => ({}));
+
+                    throw new Error(
+                        detalle.mensaje || 'No se pudieron consultar los pagos'
+                    );
+                }
+
+                const pagos = await respuesta.json();
+
+                tabla.innerHTML = '';
+
+                if (!pagos.length) {
+                    tabla.innerHTML = `
+                        <tr>
+                            <td colspan="8" class="sin-registros">
+                                No hay pagos registrados.
+                            </td>
+                        </tr>
+                    `;
+
+                    return;
+                }
+
+                pagos.forEach(pago => {
+                    const fila = document.createElement('tr');
+
+                    const valores = [
+                        pago.id_pago,
+                        pago.id_reservacion,
+                        pago.pasajero,
+                        formatearFecha(pago.fecha_pago),
+                        '$' + Number(pago.monto).toFixed(2),
+                        pago.metodo_pago
+                    ];
+
+                    valores.forEach(valor => {
+                        const celda = document.createElement('td');
+                        celda.textContent = valor ?? '';
+                        fila.appendChild(celda);
+                    });
+
+                    const celdaEstado = document.createElement('td');
+                    const etiqueta = document.createElement('span');
+
+                    etiqueta.className =
+                        'etiqueta-estado ' + obtenerClaseEstado(pago.estado);
+
+                    etiqueta.textContent = pago.estado ?? '';
+
+                    celdaEstado.appendChild(etiqueta);
+                    fila.appendChild(celdaEstado);
+
+                    const celdaAcciones = document.createElement('td');
+                    celdaAcciones.className = 'acciones';
+
+                    const botonEditar = document.createElement('button');
+
+                    botonEditar.type = 'button';
+                    botonEditar.className = 'editar';
+                    botonEditar.textContent = 'Editar';
+
+                    botonEditar.addEventListener('click', () => {
+                        editarPago(pago.id_pago);
+                    });
+
+                    const botonEliminar = document.createElement('button');
+
+                    botonEliminar.type = 'button';
+                    botonEliminar.className = 'eliminar';
+                    botonEliminar.textContent = 'Eliminar';
+
+                    botonEliminar.addEventListener('click', () => {
+                        eliminarPago(pago.id_pago);
+                    });
+
+                    celdaAcciones.append(
+                        botonEditar,
+                        botonEliminar
+                    );
+
+                    fila.appendChild(celdaAcciones);
+                    tabla.appendChild(fila);
+                });
+
+            } catch (error) {
+                tabla.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="sin-registros">
+                            Error al cargar los pagos.
+                        </td>
+                    </tr>
+                `;
+
+                mostrarMensaje(error.message, 'error');
+            }
+        }
+
+        formulario.addEventListener('submit', async (evento) => {
+            evento.preventDefault();
+
+            const datos = {
+                id_reservacion: selectorReservacion.value,
+                fecha_pago: document.getElementById('fecha_pago').value,
+                monto: document.getElementById('monto').value,
+                metodo_pago: document.getElementById('metodo_pago').value,
+                estado: document.getElementById('estado').value
+            };
+
+            const url = idPagoEditando
+                ? `/api/pagos/${idPagoEditando}`
+                : '/api/pagos';
+
+            const metodo = idPagoEditando ? 'PUT' : 'POST';
+
+            try {
+                const respuesta = await fetch(url, {
+                    method: metodo,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(datos)
+                });
+
+                const resultado = await respuesta.json();
+
+                if (!respuesta.ok) {
+                    throw new Error(
+                        resultado.mensaje || 'No se pudo guardar el pago'
+                    );
+                }
+
+                mostrarMensaje(
+                    resultado.mensaje || 'Pago guardado correctamente',
+                    'exito'
+                );
+
+                cancelarEdicion();
+
+                await cargarPagos();
+
+            } catch (error) {
+                mostrarMensaje(error.message, 'error');
+            }
+        });
+
+        async function editarPago(id) {
+            try {
+                const respuesta = await fetch(`/api/pagos/${id}`);
+
+                const pago = await respuesta.json();
+
+                if (!respuesta.ok) {
+                    throw new Error(
+                        pago.mensaje || 'No se pudo consultar el pago'
+                    );
+                }
+
+                selectorReservacion.value = pago.id_reservacion;
+
+                document.getElementById('fecha_pago').value =
+                    fechaParaInput(pago.fecha_pago);
+
+                document.getElementById('monto').value = pago.monto;
+
+                document.getElementById('metodo_pago').value =
+                    pago.metodo_pago;
+
+                document.getElementById('estado').value = pago.estado;
+
+                idPagoEditando = id;
+
+                document.getElementById('tituloFormulario').textContent =
+                    `Editar pago #${id}`;
+
+                document.getElementById('botonGuardar').textContent =
+                    'Guardar cambios';
+
+                document.getElementById('botonCancelar').hidden = false;
+
+                mostrarMensaje(`Editando el pago #${id}`, 'exito');
+
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+
+            } catch (error) {
+                mostrarMensaje(error.message, 'error');
+            }
+        }
+
+        async function eliminarPago(id) {
+            const confirmar = confirm(
+                `¿Seguro que deseas eliminar el pago #${id}? Esta acción no se puede deshacer.`
+            );
+
+            if (!confirmar) {
+                return;
+            }
+
+            try {
+                const respuesta = await fetch(`/api/pagos/${id}`, {
+                    method: 'DELETE'
+                });
+
+                const resultado = await respuesta.json();
+
+                if (!respuesta.ok) {
+                    throw new Error(
+                        resultado.mensaje || 'No se pudo eliminar el pago'
+                    );
+                }
+
+                mostrarMensaje(
+                    resultado.mensaje || 'Pago eliminado correctamente',
+                    'exito'
+                );
+
+                if (idPagoEditando === id) {
+                    cancelarEdicion();
+                }
+
+                await cargarPagos();
+
+            } catch (error) {
+                mostrarMensaje(error.message, 'error');
+            }
+        }
+
+        function cancelarEdicion() {
+            idPagoEditando = null;
+
+            formulario.reset();
+
+            document.getElementById('fecha_pago').value =
+                fechaActualParaInput();
+
+            document.getElementById('tituloFormulario').textContent =
+                'Registrar nuevo pago';
+
+            document.getElementById('botonGuardar').textContent =
+                '💾 Registrar pago';
+
+            document.getElementById('botonCancelar').hidden = true;
+        }
+
+        document.getElementById('fecha_pago').value =
+            fechaActualParaInput();
+
+        cargarReservaciones();
+        cargarPagos();
+    </script>
+
+</body>
+</html>
